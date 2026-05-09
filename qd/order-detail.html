@@ -1,0 +1,884 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>订单详情 - SkillShare</title>
+    <link rel="stylesheet" href="css/common.css">
+    <style>
+        .order-detail-page {
+            padding: 36px 0 56px;
+            background: var(--bg-color);
+            min-height: calc(100vh - 64px);
+        }
+
+        .page-header {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            margin-bottom: 28px;
+        }
+
+        .back-btn {
+            border: none;
+            background: transparent;
+            color: var(--text-color);
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            padding: 0;
+        }
+
+        .page-title {
+            font-size: 36px;
+            font-weight: bold;
+            margin: 0;
+        }
+
+        .status-card {
+            background: linear-gradient(135deg, #ff6b6b 0%, #ff8e8e 100%);
+            color: #fff;
+            border-radius: var(--radius-lg);
+            padding: 30px 32px;
+            box-shadow: 0 18px 40px rgba(255, 107, 107, 0.18);
+            margin-bottom: 24px;
+        }
+
+        .status-card.pending {
+            background: linear-gradient(135deg, #ff9f43 0%, #ffc048 100%);
+            box-shadow: 0 18px 40px rgba(255, 159, 67, 0.18);
+        }
+
+        .status-card.completed {
+            background: linear-gradient(135deg, #20bf6b 0%, #26de81 100%);
+            box-shadow: 0 18px 40px rgba(32, 191, 107, 0.18);
+        }
+
+        .status-card.cancelled {
+            background: linear-gradient(135deg, #9aa5b1 0%, #bcc7d4 100%);
+            box-shadow: 0 18px 40px rgba(154, 165, 177, 0.2);
+        }
+
+        .status-main {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            margin-bottom: 16px;
+        }
+
+        .status-icon {
+            width: 58px;
+            height: 58px;
+            border-radius: 18px;
+            background: rgba(255, 255, 255, 0.18);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 30px;
+            flex-shrink: 0;
+        }
+
+        .status-text h2 {
+            font-size: 30px;
+            margin: 0 0 8px;
+        }
+
+        .status-text p {
+            margin: 0;
+            opacity: 0.92;
+            font-size: 15px;
+        }
+
+        .status-actions {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .status-actions .btn {
+            min-width: 120px;
+            background: rgba(255, 255, 255, 0.18);
+            color: #fff;
+            border: 1px solid rgba(255, 255, 255, 0.26);
+        }
+
+        .status-actions .btn:hover {
+            background: rgba(255, 255, 255, 0.28);
+        }
+
+        .detail-layout {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) 420px;
+            gap: 24px;
+            align-items: start;
+        }
+
+        .panel {
+            background: #fff;
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow);
+            padding: 24px;
+            margin-bottom: 24px;
+        }
+
+        .panel-title {
+            font-size: 20px;
+            font-weight: bold;
+            margin: 0 0 20px;
+            padding-bottom: 16px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .course-block {
+            display: grid;
+            grid-template-columns: 180px 1fr;
+            gap: 20px;
+            align-items: start;
+        }
+
+        .course-cover {
+            width: 100%;
+            height: 135px;
+            border-radius: 16px;
+            object-fit: cover;
+            background: var(--bg-color);
+        }
+
+        .course-name {
+            font-size: 24px;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .course-teacher {
+            color: var(--text-light);
+            font-size: 15px;
+            margin-bottom: 12px;
+        }
+
+        .course-tags {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 14px;
+        }
+
+        .course-tag {
+            display: inline-flex;
+            align-items: center;
+            padding: 7px 12px;
+            border-radius: 10px;
+            background: rgba(255, 107, 107, 0.1);
+            color: var(--primary-color);
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .course-price {
+            color: var(--primary-color);
+            font-size: 34px;
+            font-weight: bold;
+        }
+
+        .booking-box {
+            display: none;
+            margin-top: 18px;
+            border: 1px solid rgba(255, 107, 107, 0.18);
+            background: rgba(255, 107, 107, 0.05);
+            border-radius: 16px;
+            padding: 16px;
+        }
+
+        .booking-box h4 {
+            margin: 0 0 10px;
+            color: var(--primary-color);
+            font-size: 15px;
+        }
+
+        .booking-box p {
+            margin: 0 0 6px;
+            color: var(--text-light);
+            font-size: 14px;
+        }
+
+        .info-list {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .info-item {
+            display: flex;
+            justify-content: space-between;
+            gap: 16px;
+            font-size: 14px;
+        }
+
+        .info-label {
+            color: var(--text-light);
+        }
+
+        .info-value {
+            color: var(--text-color);
+            font-weight: 500;
+            text-align: right;
+            word-break: break-all;
+        }
+
+        .info-divider {
+            height: 1px;
+            background: var(--border-color);
+            margin: 4px 0;
+        }
+
+        .info-value.price {
+            color: var(--primary-color);
+            font-size: 18px;
+            font-weight: 700;
+        }
+
+        .timeline {
+            display: flex;
+            flex-direction: column;
+            gap: 0;
+        }
+
+        .timeline-item {
+            display: grid;
+            grid-template-columns: 20px 1fr;
+            gap: 14px;
+            position: relative;
+            padding-bottom: 24px;
+        }
+
+        .timeline-item:last-child {
+            padding-bottom: 0;
+        }
+
+        .timeline-item::before {
+            content: '';
+            position: absolute;
+            left: 8px;
+            top: 22px;
+            width: 2px;
+            height: calc(100% - 8px);
+            background: var(--border-color);
+        }
+
+        .timeline-item:last-child::before {
+            display: none;
+        }
+
+        .timeline-dot {
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #d7dde6;
+            margin-top: 2px;
+        }
+
+        .timeline-item.completed .timeline-dot {
+            background: #20bf6b;
+        }
+
+        .timeline-content h4 {
+            margin: 0 0 4px;
+            font-size: 15px;
+        }
+
+        .timeline-content p {
+            margin: 0;
+            color: var(--text-light);
+            font-size: 13px;
+        }
+
+        .dialog-mask {
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.38);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+            z-index: 1000;
+            backdrop-filter: blur(6px);
+        }
+
+        .dialog-mask.show {
+            display: flex;
+        }
+
+        .dialog-card {
+            width: min(460px, 100%);
+            background: #fff;
+            border-radius: 24px;
+            box-shadow: 0 28px 70px rgba(15, 23, 42, 0.18);
+            padding: 28px;
+        }
+
+        .dialog-badge {
+            width: 56px;
+            height: 56px;
+            border-radius: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+            background: rgba(255, 107, 107, 0.12);
+            margin-bottom: 18px;
+        }
+
+        .dialog-title {
+            font-size: 24px;
+            font-weight: 700;
+            margin-bottom: 12px;
+        }
+
+        .dialog-message {
+            color: var(--text-light);
+            font-size: 15px;
+            line-height: 1.8;
+        }
+
+        .dialog-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 12px;
+            margin-top: 24px;
+            flex-wrap: wrap;
+        }
+
+        @media (max-width: 1024px) {
+            .detail-layout {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .order-detail-page {
+                padding-top: 28px;
+            }
+
+            .page-title {
+                font-size: 30px;
+            }
+
+            .status-card {
+                padding: 24px;
+            }
+
+            .status-main {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+
+            .course-block {
+                grid-template-columns: 1fr;
+            }
+
+            .course-cover {
+                height: 200px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <header class="header">
+        <div class="container">
+            <a href="/" class="logo">
+                <span class="logo-icon">🎓</span>
+                <span>SkillShare</span>
+            </a>
+            <nav class="nav">
+                <a href="/">首页</a>
+                <a href="/discover.html">发现</a>
+                <a href="/showcase.html">社区</a>
+            </nav>
+            <div class="user-info"></div>
+        </div>
+    </header>
+
+    <div class="order-detail-page">
+        <div class="container">
+            <div class="page-header">
+                <button class="back-btn" onclick="history.back()">返回</button>
+                <h1 class="page-title">订单详情</h1>
+            </div>
+
+            <div class="status-card" id="statusCard">
+                <div class="status-main">
+                    <div class="status-icon" id="statusIcon">¥</div>
+                    <div class="status-text">
+                        <h2 id="statusText">订单状态</h2>
+                        <p id="statusDesc">正在加载订单状态...</p>
+                    </div>
+                </div>
+                <div class="status-actions" id="statusActions"></div>
+            </div>
+
+            <div class="detail-layout">
+                <div>
+                    <section class="panel">
+                        <h2 class="panel-title">课程信息</h2>
+                        <div class="course-block">
+                            <img class="course-cover" id="courseCover" src="/images/default-course.png" alt="课程封面">
+                            <div>
+                                <div class="course-name" id="courseName">加载中...</div>
+                                <div class="course-teacher" id="teacherName">导师：--</div>
+                                <div class="course-tags" id="courseTags"></div>
+                                <div class="course-price" id="coursePrice">¥0.00</div>
+                            </div>
+                        </div>
+
+                        <div class="booking-box" id="bookingInfo">
+                            <h4>预约信息</h4>
+                            <p id="bookingTime">上课时间：--</p>
+                            <p id="bookingLocation">上课方式：--</p>
+                        </div>
+                    </section>
+
+                    <section class="panel">
+                        <h2 class="panel-title">订单跟踪</h2>
+                        <div class="timeline" id="timeline"></div>
+                    </section>
+                </div>
+
+                <div>
+                    <section class="panel">
+                        <h2 class="panel-title">订单信息</h2>
+                        <div class="info-list">
+                            <div class="info-item">
+                                <span class="info-label">订单编号</span>
+                                <span class="info-value" id="orderNo">--</span>
+                            </div>
+                            <div class="info-item">
+                                <span class="info-label">下单时间</span>
+                                <span class="info-value" id="createTime">--</span>
+                            </div>
+                            <div class="info-item">
+                                <span class="info-label">支付方式</span>
+                                <span class="info-value" id="payMethod">--</span>
+                            </div>
+                            <div class="info-item">
+                                <span class="info-label">支付时间</span>
+                                <span class="info-value" id="payTime">--</span>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section class="panel">
+                        <h2 class="panel-title">金额明细</h2>
+                        <div class="info-list">
+                            <div class="info-item">
+                                <span class="info-label">课程金额</span>
+                                <span class="info-value" id="originalAmount">¥0.00</span>
+                            </div>
+                            <div class="info-item" id="discountItem" style="display:none;">
+                                <span class="info-label">优惠金额</span>
+                                <span class="info-value" id="discountAmount">-¥0.00</span>
+                            </div>
+                            <div class="info-divider"></div>
+                            <div class="info-item">
+                                <span class="info-label">实付金额</span>
+                                <span class="info-value price" id="totalAmount">¥0.00</span>
+                            </div>
+                        </div>
+                    </section>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="dialog-mask" id="pageDialog">
+        <div class="dialog-card">
+            <div class="dialog-badge" id="dialogBadge">!</div>
+            <div class="dialog-title" id="dialogTitle">提示</div>
+            <div class="dialog-message" id="dialogMessage"></div>
+            <div class="dialog-actions">
+                <button class="btn btn-outline" id="dialogCancelBtn" style="display:none;">取消</button>
+                <button class="btn btn-primary" id="dialogConfirmBtn">知道了</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/api.js"></script>
+    <script src="js/auth.js"></script>
+    <script>
+        let orderId = null;
+        let orderData = null;
+        let dialogConfirmHandler = null;
+        let dialogCancelHandler = null;
+
+        if (!auth.isLoggedIn()) {
+            location.href = '/login.html';
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const params = new URLSearchParams(location.search);
+            orderId = params.get('id');
+
+            if (!orderId) {
+                showDialog({
+                    title: '无法查看订单',
+                    message: '当前订单编号缺失，请从订单列表重新进入。',
+                    confirmText: '返回订单',
+                    onConfirm: () => {
+                        location.href = '/orders.html';
+                    }
+                });
+                return;
+            }
+
+            bindDialogActions();
+            loadOrderDetail();
+        });
+
+        function bindDialogActions() {
+            document.getElementById('dialogConfirmBtn').addEventListener('click', () => {
+                const handler = dialogConfirmHandler;
+                closeDialog();
+                if (handler) handler();
+            });
+
+            document.getElementById('dialogCancelBtn').addEventListener('click', () => {
+                const handler = dialogCancelHandler;
+                closeDialog();
+                if (handler) handler();
+            });
+
+            document.getElementById('pageDialog').addEventListener('click', (event) => {
+                if (event.target.id === 'pageDialog') {
+                    closeDialog();
+                }
+            });
+        }
+
+        function showDialog({
+            title = '提示',
+            message = '',
+            confirmText = '知道了',
+            cancelText = '',
+            icon = '!',
+            onConfirm = null,
+            onCancel = null
+        }) {
+            dialogConfirmHandler = onConfirm;
+            dialogCancelHandler = onCancel;
+
+            document.getElementById('dialogBadge').textContent = icon;
+            document.getElementById('dialogTitle').textContent = title;
+            document.getElementById('dialogMessage').textContent = message;
+            document.getElementById('dialogConfirmBtn').textContent = confirmText;
+
+            const cancelBtn = document.getElementById('dialogCancelBtn');
+            if (cancelText) {
+                cancelBtn.style.display = 'inline-flex';
+                cancelBtn.textContent = cancelText;
+            } else {
+                cancelBtn.style.display = 'none';
+                cancelBtn.textContent = '';
+            }
+
+            document.getElementById('pageDialog').classList.add('show');
+        }
+
+        function closeDialog() {
+            document.getElementById('pageDialog').classList.remove('show');
+            dialogConfirmHandler = null;
+            dialogCancelHandler = null;
+        }
+
+        async function loadOrderDetail() {
+            try {
+                const data = await api.order.getDetail(orderId);
+                if (!data) {
+                    throw new Error('订单详情为空');
+                }
+
+                orderData = data;
+                removeCachedPendingOrder(String(data.orderId || orderId));
+                renderOrder(data);
+            } catch (error) {
+                const preview = getCachedPendingOrder(String(orderId));
+                if (preview) {
+                    orderData = preview;
+                    renderOrder(preview, true);
+                    return;
+                }
+
+                console.error('加载订单详情失败', error);
+                showDialog({
+                    title: '加载失败',
+                    message: error.message || '加载订单详情失败，请稍后重试。',
+                    confirmText: '返回订单',
+                    icon: '×',
+                    onConfirm: () => {
+                        location.href = '/orders.html';
+                    }
+                });
+            }
+        }
+
+        function renderOrder(data, isPreview = false) {
+            renderStatus(Number(data.status || 1), isPreview);
+            renderCourseInfo(data);
+            renderBookingInfo(data);
+            renderOrderInfo(data, isPreview);
+            renderAmountInfo(data);
+            renderTimeline(data, isPreview);
+        }
+
+        function renderStatus(status, isPreview = false) {
+            const card = document.getElementById('statusCard');
+            const icon = document.getElementById('statusIcon');
+            const text = document.getElementById('statusText');
+            const desc = document.getElementById('statusDesc');
+            const actions = document.getElementById('statusActions');
+
+            const map = {
+                1: { text: '待付款', icon: '¥', desc: '订单已创建，请尽快完成支付。', className: 'pending' },
+                2: { text: '已支付', icon: '✓', desc: '订单已支付成功，等待安排课程。', className: '' },
+                3: { text: '已预约', icon: '⌛', desc: '订单已预约完成，请按时参加课程。', className: '' },
+                4: { text: '已取消', icon: '×', desc: '这笔订单已取消。', className: 'cancelled' },
+                5: { text: '已完成', icon: '✓', desc: '课程已经完成，可以去评价了。', className: 'completed' },
+                6: { text: '已退款', icon: '↺', desc: '这笔订单已经完成退款。', className: 'cancelled' }
+            };
+
+            const current = map[status] || map[1];
+            card.className = `status-card ${current.className}`.trim();
+            icon.textContent = current.icon;
+            text.textContent = current.text;
+            desc.textContent = isPreview ? '订单正在生成中，当前为本地预览信息。' : current.desc;
+
+            const buttons = [];
+            if (status === 1 && !isPreview) {
+                buttons.push('<button class="btn" onclick="payOrder()">立即支付</button>');
+                buttons.push('<button class="btn" onclick="cancelOrder()">取消订单</button>');
+            }
+            if ((status === 2 || status === 3) && !isPreview) {
+                buttons.push('<button class="btn" onclick="goToLearn()">进入课程</button>');
+            }
+            if (status === 5 && !isPreview) {
+                buttons.push('<button class="btn" onclick="goToReview()">去评价</button>');
+            }
+            actions.innerHTML = buttons.join('');
+        }
+
+        function renderCourseInfo(data) {
+            document.getElementById('courseCover').src = getCourseImage(data);
+            document.getElementById('courseName').textContent = data.courseTitle || '课程';
+            document.getElementById('teacherName').textContent = `导师：${data.talentName || data.teacherName || '--'}`;
+            document.getElementById('coursePrice').textContent = centsToYuan(data.payAmount || data.amount || 0);
+
+            const tags = [];
+            if (Number(data.orderType) === 2) tags.push('特惠购买');
+            else tags.push('正价购买');
+
+            if (Number(data.courseType) === 2 || data.slotId || data.selectedTimeSlot) {
+                tags.push('线下约见');
+            } else {
+                tags.push('在线课程');
+            }
+
+            document.getElementById('courseTags').innerHTML = tags.map(tag => `<span class="course-tag">${tag}</span>`).join('');
+        }
+
+        function renderBookingInfo(data) {
+            const box = document.getElementById('bookingInfo');
+            const timeText = data.lessonTime
+                ? formatTime(data.lessonTime)
+                : data.selectedTimeSlot
+                    ? `${data.selectedTimeSlot.date} ${data.selectedTimeSlot.time}`
+                    : data.slotDate
+                        ? `${data.slotDate} ${formatClock(data.startTime)}-${formatClock(data.endTime)}`
+                        : '';
+
+            if (!timeText && !data.slotId) {
+                box.style.display = 'none';
+                return;
+            }
+
+            box.style.display = 'block';
+            document.getElementById('bookingTime').textContent = `上课时间：${timeText || '--'}`;
+            document.getElementById('bookingLocation').textContent = `上课方式：${data.slotId || data.selectedTimeSlot ? '线下约见' : '在线课程'}`;
+        }
+
+        function renderOrderInfo(data, isPreview = false) {
+            document.getElementById('orderNo').textContent = String(data.orderId || orderId);
+            document.getElementById('createTime').textContent = formatTime(data.createTime);
+            document.getElementById('payMethod').textContent = isPreview ? '待支付' : getPayMethodText(data.payType);
+            document.getElementById('payTime').textContent = data.payTime ? formatTime(data.payTime) : '--';
+        }
+
+        function renderAmountInfo(data) {
+            const amount = Number(data.payAmount || data.amount || 0);
+            document.getElementById('originalAmount').textContent = centsToYuan(amount);
+            document.getElementById('totalAmount').textContent = centsToYuan(amount);
+
+            const original = Number(data.originalAmount || data.originalPrice || 0);
+            const discount = original > amount ? original - amount : 0;
+            if (discount > 0) {
+                document.getElementById('discountItem').style.display = 'flex';
+                document.getElementById('discountAmount').textContent = `-${centsToYuan(discount)}`;
+            } else {
+                document.getElementById('discountItem').style.display = 'none';
+            }
+        }
+
+        function renderTimeline(data, isPreview = false) {
+            const timeline = document.getElementById('timeline');
+            const items = [
+                { title: '提交订单', time: data.createTime, completed: !!data.createTime },
+                { title: '支付完成', time: data.payTime, completed: !!data.payTime },
+                { title: '预约 / 上课', time: data.lessonTime || (data.selectedTimeSlot ? `${data.selectedTimeSlot.date} ${data.selectedTimeSlot.time}` : ''), completed: !!(data.lessonTime || data.slotId || data.selectedTimeSlot) },
+                { title: '订单完成', time: data.completeTime, completed: !!data.completeTime }
+            ];
+
+            if (isPreview) {
+                items[1].title = '等待支付';
+                items[1].time = '';
+                items[1].completed = false;
+            }
+
+            timeline.innerHTML = items.map(item => `
+                <div class="timeline-item ${item.completed ? 'completed' : ''}">
+                    <div class="timeline-dot"></div>
+                    <div class="timeline-content">
+                        <h4>${item.title}</h4>
+                        <p>${item.time ? formatTime(item.time) : '待完成'}</p>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        async function payOrder() {
+            showDialog({
+                title: '确认支付',
+                message: '确认要支付这笔订单吗？支付完成后会自动刷新订单状态。',
+                confirmText: '确认支付',
+                cancelText: '取消',
+                icon: '¥',
+                onConfirm: async () => {
+                    try {
+                        await api.order.pay(orderId, 1);
+                        removeCachedPendingOrder(String(orderId));
+                        showDialog({
+                            title: '支付成功',
+                            message: '这笔订单已经支付完成，现在可以继续查看课程详情了。',
+                            confirmText: '知道了',
+                            icon: '✓',
+                            onConfirm: () => {
+                                loadOrderDetail();
+                            }
+                        });
+                    } catch (error) {
+                        showDialog({
+                            title: '支付失败',
+                            message: error.message || '支付失败，请稍后重试。',
+                            confirmText: '知道了',
+                            icon: '×'
+                        });
+                    }
+                }
+            });
+        }
+
+        async function cancelOrder() {
+            showDialog({
+                title: '确认取消订单',
+                message: '这笔订单取消后需要重新下单才能继续购买，确定现在取消吗？',
+                confirmText: '确认取消',
+                cancelText: '先保留',
+                icon: '×',
+                onConfirm: async () => {
+                    try {
+                        await api.order.cancel(orderId);
+                        removeCachedPendingOrder(String(orderId));
+                        showDialog({
+                            title: '订单已取消',
+                            message: '这笔订单已经取消成功。',
+                            confirmText: '知道了',
+                            icon: '✓',
+                            onConfirm: () => {
+                                loadOrderDetail();
+                            }
+                        });
+                    } catch (error) {
+                        showDialog({
+                            title: '取消失败',
+                            message: error.message || '取消订单失败，请稍后重试。',
+                            confirmText: '知道了',
+                            icon: '×'
+                        });
+                    }
+                }
+            });
+        }
+
+        function goToReview() {
+            location.href = `/review.html?orderId=${orderId}`;
+        }
+
+        function goToLearn() {
+            location.href = `/course-learn.html?id=${orderData?.courseId || ''}`;
+        }
+
+        function getCachedPendingOrder(currentOrderId) {
+            try {
+                const pendingOrders = JSON.parse(localStorage.getItem('pendingFlashOrders') || '{}');
+                return pendingOrders[currentOrderId] || null;
+            } catch {
+                return null;
+            }
+        }
+
+        function removeCachedPendingOrder(currentOrderId) {
+            try {
+                const pendingOrders = JSON.parse(localStorage.getItem('pendingFlashOrders') || '{}');
+                delete pendingOrders[currentOrderId];
+                localStorage.setItem('pendingFlashOrders', JSON.stringify(pendingOrders));
+            } catch {
+            }
+        }
+
+        function getCourseImage(data) {
+            const raw = data?.courseImages || data?.courseImage || data?.images || data?.image;
+            if (!raw) return '/images/default-course.png';
+            const first = String(raw).split(',')[0].trim();
+            if (!first) return '/images/default-course.png';
+            return first.startsWith('http') || first.startsWith('/') ? first : `/${first.replace(/^\/+/, '')}`;
+        }
+
+        function centsToYuan(value) {
+            return `¥${(Number(value || 0) / 100).toFixed(2)}`;
+        }
+
+        function formatTime(value) {
+            if (!value) return '--';
+            if (typeof value === 'string' && value.includes(' ') && value.length <= 16) return value;
+            const date = new Date(value);
+            if (Number.isNaN(date.getTime())) {
+                return String(value).replace('T', ' ').slice(0, 16);
+            }
+            return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')} ${String(date.getHours()).padStart(2, '0')}:${String(date.getMinutes()).padStart(2, '0')}`;
+        }
+
+        function formatClock(value) {
+            if (!value) return '--';
+            return String(value).slice(0, 5);
+        }
+
+        function getPayMethodText(method) {
+            const map = {
+                1: '余额支付',
+                2: '微信支付',
+                3: '支付宝'
+            };
+            return map[method] || '--';
+        }
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,666 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>学习社区 - SkillShare</title>
+    <link rel="stylesheet" href="css/common.css">
+    <style>
+        .showcase-page {
+            padding: 40px 0;
+        }
+
+        .page-header {
+            text-align: center;
+            margin-bottom: 48px;
+        }
+
+        .page-header h1 {
+            font-size: 36px;
+            margin-bottom: 12px;
+        }
+
+        .page-header p {
+            color: var(--text-lighter);
+            font-size: 18px;
+        }
+
+        /* 发布按钮 */
+        .publish-section {
+            text-align: center;
+            margin-bottom: 48px;
+        }
+
+        .publish-btn {
+            padding: 16px 48px;
+            font-size: 18px;
+        }
+
+        /* 标签页 */
+        .content-tabs {
+            display: flex;
+            justify-content: center;
+            gap: 48px;
+            margin-bottom: 40px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .content-tab {
+            padding: 16px 0;
+            font-size: 18px;
+            color: var(--text-light);
+            cursor: pointer;
+            position: relative;
+            transition: color 0.3s;
+        }
+
+        .content-tab:hover,
+        .content-tab.active {
+            color: var(--primary-color);
+        }
+
+        .content-tab.active::after {
+            content: '';
+            position: absolute;
+            bottom: -1px;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: var(--primary-color);
+            border-radius: 2px;
+        }
+
+        /* 心得卡片网格 */
+        .showcase-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 24px;
+        }
+
+        .showcase-card {
+            background: #fff;
+            border-radius: var(--radius-lg);
+            overflow: hidden;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .showcase-card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-hover);
+        }
+
+        .showcase-card .images {
+            position: relative;
+            height: 200px;
+        }
+
+        .showcase-card .images img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .showcase-card .image-count {
+            position: absolute;
+            bottom: 12px;
+            right: 12px;
+            background: rgba(0, 0, 0, 0.6);
+            color: #fff;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 12px;
+        }
+
+        .showcase-card .content {
+            padding: 20px;
+        }
+
+        .showcase-card .text {
+            font-size: 16px;
+            line-height: 1.6;
+            display: -webkit-box;
+            -webkit-line-clamp: 3;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+            margin-bottom: 16px;
+        }
+
+        .showcase-card .course-tag {
+            display: inline-block;
+            padding: 6px 12px;
+            background: rgba(255, 107, 107, 0.1);
+            color: var(--primary-color);
+            font-size: 12px;
+            border-radius: 4px;
+            margin-bottom: 16px;
+        }
+
+        .showcase-card .footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-top: 16px;
+            border-top: 1px solid var(--border-color);
+        }
+
+        .showcase-card .author {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .showcase-card .avatar {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+        }
+
+        .showcase-card .name {
+            font-size: 14px;
+            color: var(--text-light);
+        }
+
+        .showcase-card .stats {
+            display: flex;
+            gap: 16px;
+            font-size: 14px;
+            color: var(--text-lighter);
+        }
+
+        .showcase-card .stats span {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        /* 加载更多 */
+        .load-more {
+            text-align: center;
+            padding: 48px;
+        }
+
+        .load-more button {
+            padding: 16px 48px;
+            background: var(--bg-color);
+            border: none;
+            border-radius: var(--radius);
+            font-size: 16px;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        .load-more button:hover {
+            background: var(--border-color);
+        }
+
+        /* 发布弹窗 */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: #fff;
+            border-radius: var(--radius-lg);
+            width: 90%;
+            max-width: 600px;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 24px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .modal-header h3 {
+            font-size: 20px;
+        }
+
+        .modal-close {
+            font-size: 24px;
+            color: var(--text-lighter);
+            cursor: pointer;
+        }
+
+        .modal-body {
+            padding: 24px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 14px;
+            color: var(--text-light);
+        }
+
+        .form-group textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius);
+            font-size: 14px;
+            resize: vertical;
+            min-height: 120px;
+        }
+
+        .form-group select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius);
+            font-size: 14px;
+        }
+
+        .image-upload {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .upload-btn {
+            width: 100px;
+            height: 100px;
+            border: 2px dashed var(--border-color);
+            border-radius: var(--radius);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .upload-btn:hover {
+            border-color: var(--primary-color);
+        }
+
+        .upload-btn .icon {
+            font-size: 32px;
+            margin-bottom: 8px;
+        }
+
+        .upload-btn .text {
+            font-size: 12px;
+            color: var(--text-lighter);
+        }
+
+        .modal-footer {
+            display: flex;
+            gap: 16px;
+            padding: 24px;
+            border-top: 1px solid var(--border-color);
+        }
+
+        .modal-footer .btn {
+            flex: 1;
+            padding: 14px;
+            font-size: 16px;
+        }
+
+        /* 响应式 */
+        @media (max-width: 992px) {
+            .showcase-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .showcase-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <!-- 头部导航 -->
+    <header class="header">
+        <div class="container">
+            <a href="/" class="logo">
+                <span class="logo-icon">🎓</span>
+                <span>SkillShare</span>
+            </a>
+            <nav class="nav">
+                <a href="/">首页</a>
+                <a href="/discover.html">发现</a>
+                <a href="/showcase.html" class="active">社区</a>
+            </nav>
+            <div class="user-info"></div>
+        </div>
+    </header>
+
+    <!-- 社区页面 -->
+    <div class="showcase-page">
+        <div class="container">
+            <div class="page-header">
+                <h1>💡 学习社区</h1>
+                <p>分享学习心得，记录成长点滴</p>
+            </div>
+
+            <!-- 发布按钮 -->
+            <div class="publish-section">
+                <button class="btn btn-primary publish-btn" onclick="showPublishModal()">
+                    ✏️ 发布学习心得
+                </button>
+            </div>
+
+            <!-- 标签页 -->
+            <div class="content-tabs">
+                <div class="content-tab active" onclick="switchTab('hot')">热门推荐</div>
+                <div class="content-tab" onclick="switchTab('follow')">关注动态</div>
+                <div class="content-tab" onclick="switchTab('new')">最新发布</div>
+            </div>
+
+            <!-- 心得列表 -->
+            <div class="showcase-grid" id="showcaseGrid">
+                <!-- 动态加载 -->
+            </div>
+
+            <!-- 加载更多 -->
+            <div class="load-more" id="loadMore">
+                <button onclick="loadMore()">加载更多</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 发布弹窗 -->
+    <div class="modal" id="publishModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>发布学习心得</h3>
+                <span class="modal-close" onclick="closeModal()">×</span>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label>标题</label>
+                    <input id="showcaseTitle" placeholder="给这篇心得取个标题（必填）" />
+                </div>
+                <div class="form-group">
+                    <label>关联课程（必选）</label>
+                    <select id="relatedCourse">
+                        <option value="">请选择你已购买的课程</option>
+                        <!-- 动态加载已购课程 -->
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>心得内容</label>
+                    <textarea id="showcaseContent" placeholder="分享你的学习感悟、经验总结..."></textarea>
+                </div>
+                <div class="form-group">
+                    <label>添加图片（最多9张）</label>
+                    <div class="image-upload">
+                        <div class="upload-btn" onclick="uploadImage()">
+                            <span class="icon">📷</span>
+                            <span class="text">上传图片</span>
+                        </div>
+                        <input type="file" id="imageFile" accept="image/*" style="display:none" multiple />
+                        <div id="imagePreview" style="display:flex;gap:12px;flex-wrap:wrap;"></div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeModal()">取消</button>
+                <button class="btn btn-primary" onclick="publishShowcase()">发布</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/api.js"></script>
+    <script src="js/auth.js"></script>
+    <script>
+        let currentTab = 'hot';
+        let currentPage = 1;
+        let hasMore = true;
+        let uploadedImages = [];
+
+        function imgUrl(p) {
+            if (!p) return '/images/default-showcase.png';
+            const s = String(p).trim();
+            if (/^https?:\/\//i.test(s)) return s;
+            const normalized = s.replace(/\\/g, '/').replace(/^\/+/, '');
+            if (normalized.startsWith('blogs/')) return `/imgs/${normalized}`;
+            if (normalized.startsWith('imgs/')) return `/${normalized}`;
+            return `/${normalized}`;
+        }
+
+        // 初始化
+        document.addEventListener('DOMContentLoaded', () => {
+            loadShowcases();
+
+            const file = document.getElementById('imageFile');
+            file.addEventListener('change', async () => {
+                const files = Array.from(file.files || []);
+                file.value = '';
+                if (!files.length) return;
+                for (const f of files) {
+                    if (uploadedImages.length >= 9) {
+                        alert('最多上传9张图片');
+                        break;
+                    }
+                    try {
+                        const name = await api.upload.blogImage(f);
+                        uploadedImages.push(name);
+                        renderUploadedImages();
+                    } catch (e) {
+                        alert(e.message || '上传失败');
+                    }
+                }
+            });
+        });
+
+        // 加载心得列表
+        async function loadShowcases(reset = true) {
+            if (reset) {
+                currentPage = 1;
+                hasMore = true;
+                document.getElementById('showcaseGrid').innerHTML = '';
+            }
+
+            try {
+                let data;
+                if (currentTab === 'hot') {
+                    data = await api.showcase.getHot({ current: currentPage, pageSize: 9 });
+                } else if (currentTab === 'follow') {
+                    if (!auth.isLoggedIn()) {
+                        document.getElementById('showcaseGrid').innerHTML = '<div class="empty">请先登录查看关注动态</div>';
+                        return;
+                    }
+                    data = await api.showcase.getFollow({ lastId: Date.now(), offset: (currentPage - 1) * 9 });
+                } else {
+                    // 最新发布，使用热门接口代替
+                    data = await api.showcase.getHot({ current: currentPage, pageSize: 9 });
+                }
+
+                let records = [];
+                if (currentTab === 'follow') {
+                    records = data?.list || [];
+                } else {
+                    records = Array.isArray(data) ? data : (data?.records || []);
+                }
+
+                if (records.length > 0) {
+                    renderShowcases(records);
+                    hasMore = records.length >= 9;
+                    document.getElementById('loadMore').style.display = hasMore ? 'block' : 'none';
+                } else {
+                    if (reset) {
+                        document.getElementById('showcaseGrid').innerHTML = '<div class="empty">暂无内容</div>';
+                    }
+                    hasMore = false;
+                    document.getElementById('loadMore').style.display = 'none';
+                }
+            } catch (e) {
+                console.error('加载心得失败', e);
+            }
+        }
+
+        // 渲染心得
+        function renderShowcases(showcases) {
+            const grid = document.getElementById('showcaseGrid');
+            const html = showcases.map(showcase => `
+        <div class="showcase-card" onclick="goToDetail(${showcase.id})">
+          <div class="images">
+            ${(() => {
+                    const imgs = (showcase.images || '').split(',').map(s => s.trim()).filter(Boolean);
+                    const first = imgs[0] ? imgUrl(imgs[0]) : '/images/default-showcase.png';
+                    const more = imgs.length > 1 ? `<span class="image-count">+${imgs.length - 1}</span>` : '';
+                    return `<img src="${first}" alt="心得图片">${more}`;
+                })()}
+          </div>
+          <div class="content">
+            <div class="text">${showcase.content}</div>
+            ${showcase.courseName ? `<span class="course-tag">📚 ${showcase.courseName}</span>` : ''}
+            <div class="footer">
+              <div class="author">
+                <img src="${showcase.icon || '/images/default-avatar.png'}" class="avatar" alt="头像">
+                <span class="name">${showcase.name || '匿名用户'}</span>
+              </div>
+              <div class="stats">
+                <span>👍 ${showcase.liked || 0}</span>
+                <span>💬 ${showcase.comments || 0}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      `).join('');
+
+            grid.innerHTML += html;
+        }
+
+        // 切换标签
+        function switchTab(tab) {
+            currentTab = tab;
+            document.querySelectorAll('.content-tab').forEach(t => t.classList.remove('active'));
+            event.target.classList.add('active');
+            loadShowcases(true);
+        }
+
+        // 加载更多
+        function loadMore() {
+            currentPage++;
+            loadShowcases(false);
+        }
+
+        // 显示发布弹窗
+        async function showPublishModal() {
+            if (!auth.isLoggedIn()) {
+                location.href = '/login.html';
+                return;
+            }
+
+            // 加载已购课程
+            try {
+                const courses = await api.course.getMyCourses({ current: 1, pageSize: 100 });
+                const select = document.getElementById('relatedCourse');
+                select.innerHTML = '<option value="">请选择你已购买的课程</option>' +
+                    (Array.isArray(courses) ? courses : (courses.records || [])).map(c => `<option value="${c.id}">${c.title || c.name || ('课程' + c.id)}</option>`).join('');
+            } catch (e) {
+                console.error('加载课程失败', e);
+            }
+
+            uploadedImages = [];
+            document.getElementById('showcaseTitle').value = '';
+            document.getElementById('showcaseContent').value = '';
+            renderUploadedImages();
+            document.getElementById('publishModal').classList.add('active');
+        }
+
+        // 关闭弹窗
+        function closeModal() {
+            document.getElementById('publishModal').classList.remove('active');
+        }
+
+        function uploadImage() {
+            if (uploadedImages.length >= 9) {
+                alert('最多上传9张图片');
+                return;
+            }
+            document.getElementById('imageFile').click();
+        }
+
+        function renderUploadedImages() {
+            const el = document.getElementById('imagePreview');
+            if (!uploadedImages.length) {
+                el.innerHTML = '';
+                return;
+            }
+            el.innerHTML = uploadedImages.map((name, idx) => `
+                <div style="position:relative;width:100px;height:100px;">
+                  <img src="${imgUrl(name)}" style="width:100%;height:100%;object-fit:cover;border-radius:12px;border:1px solid var(--border-color);" />
+                  <button class="btn" style="position:absolute;top:6px;right:6px;padding:2px 8px;font-size:12px;" onclick="removeImage(${idx})">×</button>
+                </div>
+            `).join('');
+        }
+
+        function removeImage(idx) {
+            uploadedImages.splice(idx, 1);
+            renderUploadedImages();
+        }
+
+        // 发布心得
+        async function publishShowcase() {
+            const title = document.getElementById('showcaseTitle').value;
+            const content = document.getElementById('showcaseContent').value;
+            const courseId = document.getElementById('relatedCourse').value;
+
+            if (!title.trim()) {
+                alert('请输入标题');
+                return;
+            }
+
+            if (!courseId) {
+                alert('请选择关联课程（后端要求购买后才能发布）');
+                return;
+            }
+
+            if (!content.trim()) {
+                alert('请输入心得内容');
+                return;
+            }
+
+            try {
+                await api.showcase.create({
+                    title,
+                    content,
+                    courseId: Number(courseId),
+                    images: uploadedImages.join(',') || undefined
+                });
+
+                alert('发布成功！');
+                closeModal();
+                loadShowcases(true);
+            } catch (e) {
+                alert(e.message || '发布失败');
+            }
+        }
+
+        // 跳转详情
+        function goToDetail(id) {
+            location.href = `/showcase-detail.html?id=${id}`;
+        }
+    </script>
+</body>
+
+</html>

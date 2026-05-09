@@ -1,0 +1,1071 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>我的钱包 - SkillShare</title>
+    <link rel="stylesheet" href="css/common.css">
+    <style>
+        .wallet-page {
+            padding: 40px 0 56px;
+        }
+
+        .wallet-hero {
+            background: linear-gradient(135deg, #ff6b6b 0%, #ff8e8e 100%);
+            border-radius: var(--radius-lg);
+            padding: 36px 40px;
+            color: #fff;
+            margin-bottom: 28px;
+            box-shadow: 0 18px 40px rgba(255, 107, 107, 0.18);
+        }
+
+        .wallet-hero-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 24px;
+            margin-bottom: 28px;
+        }
+
+        .wallet-hero h1 {
+            font-size: 30px;
+            margin-bottom: 8px;
+        }
+
+        .wallet-hero p {
+            opacity: 0.9;
+            font-size: 15px;
+        }
+
+        .wallet-balance-label {
+            font-size: 14px;
+            opacity: 0.85;
+            margin-bottom: 10px;
+        }
+
+        .wallet-balance {
+            font-size: 52px;
+            font-weight: bold;
+            line-height: 1;
+        }
+
+        .wallet-hero-actions {
+            display: flex;
+            gap: 14px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .wallet-hero-actions .btn {
+            min-width: 120px;
+        }
+
+        .wallet-switch-group {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px;
+            border-radius: 20px;
+            background: rgba(255, 255, 255, 0.14);
+            box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.16);
+            backdrop-filter: blur(8px);
+        }
+
+        .wallet-switch-btn {
+            min-width: 138px;
+            background: transparent;
+            color: rgba(255, 255, 255, 0.86);
+            border: 1px solid transparent;
+            box-shadow: none;
+            font-weight: 600;
+            position: relative;
+        }
+
+        .wallet-switch-btn:hover {
+            transform: translateY(-1px);
+            opacity: 1;
+            background: rgba(255, 255, 255, 0.14);
+            color: #fff;
+        }
+
+        .wallet-switch-btn:focus,
+        .wallet-switch-btn:focus-visible {
+            outline: none;
+            box-shadow: none;
+        }
+
+        .wallet-switch-btn.active {
+            background: #fff;
+            color: var(--primary-color);
+            border-color: rgba(255, 255, 255, 0.96);
+            box-shadow: 0 14px 28px rgba(0, 0, 0, 0.12);
+            transform: translateY(-1px);
+        }
+
+        .wallet-switch-btn.active:hover {
+            background: #fff;
+            color: var(--primary-color);
+        }
+
+        .wallet-hero-actions .btn-outline {
+            background: transparent;
+            border-color: rgba(255, 255, 255, 0.45);
+            color: #fff;
+        }
+
+        .wallet-hero-actions .btn-outline:hover {
+            background: rgba(255, 255, 255, 0.12);
+            border-color: rgba(255, 255, 255, 0.72);
+            color: #fff;
+        }
+
+        .wallet-stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+        }
+
+        .wallet-stat {
+            background: rgba(255, 255, 255, 0.16);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            border-radius: 18px;
+            padding: 18px 20px;
+            backdrop-filter: blur(10px);
+        }
+
+        .wallet-stat .label {
+            font-size: 13px;
+            opacity: 0.85;
+            margin-bottom: 8px;
+        }
+
+        .wallet-stat .value {
+            font-size: 26px;
+            font-weight: bold;
+        }
+
+        .wallet-main {
+            display: grid;
+            grid-template-columns: 320px 1fr;
+            gap: 24px;
+        }
+
+        .wallet-side,
+        .wallet-content {
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
+
+        .wallet-side {
+            position: sticky;
+            top: 92px;
+            align-self: start;
+        }
+
+        .panel {
+            background: #fff;
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow);
+            padding: 24px;
+        }
+
+        .panel-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+            margin-bottom: 20px;
+        }
+
+        .panel-title {
+            font-size: 20px;
+            font-weight: bold;
+        }
+
+        .panel-subtitle {
+            color: var(--text-lighter);
+            font-size: 14px;
+        }
+
+        .amount-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        .amount-chip {
+            border: 1px solid var(--border-color);
+            border-radius: 14px;
+            padding: 14px 0;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-weight: 600;
+        }
+
+        .amount-chip.active,
+        .amount-chip:hover {
+            border-color: var(--primary-color);
+            color: var(--primary-color);
+            background: rgba(255, 107, 107, 0.08);
+        }
+
+        .money-input-group {
+            position: relative;
+            margin-bottom: 12px;
+        }
+
+        .money-input-group span {
+            position: absolute;
+            left: 16px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-light);
+            font-size: 18px;
+        }
+
+        .money-input-group input {
+            width: 100%;
+            padding: 16px 16px 16px 38px;
+            border: 1px solid var(--border-color);
+            border-radius: 14px;
+            font-size: 18px;
+            outline: none;
+        }
+
+        .money-input-group input:focus {
+            border-color: var(--primary-color);
+        }
+
+        .panel-tip {
+            color: var(--text-lighter);
+            font-size: 13px;
+            line-height: 1.6;
+        }
+
+        .form-actions {
+            display: flex;
+            gap: 12px;
+            margin-top: 16px;
+        }
+
+        .summary-card {
+            display: grid;
+            grid-template-columns: 56px 1fr;
+            gap: 14px;
+            align-items: start;
+            padding: 18px;
+            border-radius: 18px;
+            background: var(--bg-color);
+        }
+
+        .summary-card .icon {
+            width: 56px;
+            height: 56px;
+            border-radius: 18px;
+            background: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 26px;
+        }
+
+        .summary-card h4 {
+            margin-bottom: 6px;
+            font-size: 17px;
+        }
+
+        .summary-card p {
+            color: var(--text-light);
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .toolbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+            margin-bottom: 18px;
+            flex-wrap: wrap;
+        }
+
+        .toolbar-right {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .filter-tabs {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .filter-tab {
+            padding: 9px 16px;
+            border-radius: 999px;
+            background: var(--bg-color);
+            color: var(--text-light);
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.2s ease;
+        }
+
+        .filter-tab.active {
+            background: rgba(255, 107, 107, 0.12);
+            color: var(--primary-color);
+            font-weight: 600;
+        }
+
+        .filter-select {
+            min-width: 132px;
+            padding: 10px 14px;
+            border: 1px solid var(--border-color);
+            border-radius: 999px;
+            outline: none;
+            color: var(--text-color);
+            background: #fff;
+        }
+
+        .transaction-list {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .transaction-item {
+            display: grid;
+            grid-template-columns: 52px 1fr auto;
+            gap: 16px;
+            align-items: center;
+            padding: 18px;
+            border: 1px solid var(--border-color);
+            border-radius: 18px;
+            transition: box-shadow 0.2s ease, transform 0.2s ease;
+        }
+
+        .transaction-item:hover {
+            box-shadow: var(--shadow);
+            transform: translateY(-1px);
+        }
+
+        .transaction-item .icon {
+            width: 52px;
+            height: 52px;
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+        }
+
+        .transaction-item.recharge .icon,
+        .transaction-item.income .icon,
+        .transaction-item.refund .icon {
+            background: rgba(38, 197, 112, 0.12);
+        }
+
+        .transaction-item.expend .icon,
+        .transaction-item.withdraw .icon {
+            background: rgba(255, 107, 107, 0.12);
+        }
+
+        .transaction-main h4 {
+            font-size: 16px;
+            margin-bottom: 4px;
+        }
+
+        .transaction-main p {
+            color: var(--text-light);
+            font-size: 13px;
+            margin-bottom: 4px;
+        }
+
+        .transaction-main .meta {
+            color: var(--text-lighter);
+            font-size: 12px;
+        }
+
+        .transaction-side {
+            text-align: right;
+        }
+
+        .transaction-side .amount {
+            font-size: 20px;
+            font-weight: bold;
+            margin-bottom: 6px;
+        }
+
+        .transaction-side .amount.in {
+            color: #20b26b;
+        }
+
+        .transaction-side .amount.out {
+            color: #ff6b6b;
+        }
+
+        .transaction-side .balance-after {
+            color: var(--text-light);
+            font-size: 13px;
+            margin-bottom: 6px;
+        }
+
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 5px 12px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .status-badge.pending {
+            background: rgba(255, 184, 0, 0.14);
+            color: #d38b00;
+        }
+
+        .status-badge.success {
+            background: rgba(38, 197, 112, 0.14);
+            color: #20a865;
+        }
+
+        .status-badge.failed {
+            background: rgba(255, 107, 107, 0.14);
+            color: #df5565;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 48px 20px;
+            color: var(--text-lighter);
+        }
+
+        .empty-state .icon {
+            font-size: 42px;
+            margin-bottom: 12px;
+        }
+
+        .pager {
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+            gap: 12px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+
+        .pager .btn {
+            min-width: 96px;
+        }
+
+        .pager-info {
+            color: var(--text-lighter);
+            font-size: 13px;
+        }
+
+        .notice {
+            display: none;
+            margin-bottom: 18px;
+            padding: 14px 16px;
+            border-radius: 14px;
+            font-size: 14px;
+        }
+
+        .notice.show {
+            display: block;
+        }
+
+        .notice.error {
+            background: rgba(255, 107, 107, 0.1);
+            color: #df5565;
+        }
+
+        .notice.success {
+            background: rgba(38, 197, 112, 0.12);
+            color: #20a865;
+        }
+
+        .pending-stats {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 16px;
+        }
+
+        .pending-stat {
+            padding: 18px;
+            border-radius: 18px;
+            border: 1px solid #ffe0e0;
+            background: #fff5f5;
+        }
+
+        .pending-stat .label {
+            color: var(--text-light);
+            font-size: 13px;
+            margin-bottom: 8px;
+        }
+
+        .pending-stat .value {
+            font-size: 24px;
+            font-weight: bold;
+            color: var(--primary-color);
+        }
+
+        @media (max-width: 1024px) {
+            .wallet-main {
+                grid-template-columns: 1fr;
+            }
+
+            .wallet-side {
+                position: static;
+            }
+
+            .pending-stats,
+            .wallet-stats {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .wallet-hero {
+                padding: 28px 22px;
+            }
+
+            .wallet-hero-top {
+                flex-direction: column;
+            }
+
+            .wallet-balance {
+                font-size: 42px;
+            }
+
+            .amount-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .transaction-item {
+                grid-template-columns: 1fr;
+                text-align: left;
+            }
+
+            .transaction-side {
+                text-align: left;
+            }
+
+            .form-actions,
+            .toolbar,
+            .toolbar-right {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .pager {
+                justify-content: stretch;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <header class="header">
+        <div class="container">
+            <a href="/" class="logo">
+                <span class="logo-icon">🎗</span>
+                <span>SkillShare</span>
+            </a>
+            <nav class="nav">
+                <a href="/">首页</a>
+                <a href="/discover.html">发现</a>
+                <a href="/showcase.html">社区</a>
+            </nav>
+            <div class="user-info"></div>
+        </div>
+    </header>
+
+    <div class="wallet-page">
+        <div class="container">
+            <div class="wallet-hero">
+                <div class="wallet-hero-top">
+                    <div>
+                        <h1>我的钱包</h1>
+                        <p>管理余额、充值提现，并查看每一笔交易流水。</p>
+                    </div>
+                    <div>
+                        <div class="wallet-balance-label">当前可用余额</div>
+                        <div class="wallet-balance" id="walletBalance">¥0.00</div>
+                    </div>
+                </div>
+                <div class="wallet-hero-actions">
+                    <div class="wallet-switch-group">
+                        <button class="btn wallet-switch-btn" id="rechargeActionBtn" onclick="setAction('recharge')">充值</button>
+                        <button class="btn wallet-switch-btn" id="withdrawActionBtn" onclick="setAction('withdraw')">提现</button>
+                    </div>
+                </div>
+                <div class="wallet-stats">
+                    <div class="wallet-stat">
+                        <div class="label">钱包总收入</div>
+                        <div class="value" id="totalIncome">¥0.00</div>
+                    </div>
+                    <div class="wallet-stat">
+                        <div class="label">钱包总支出</div>
+                        <div class="value" id="totalExpend">¥0.00</div>
+                    </div>
+                    <div class="wallet-stat">
+                        <div class="label">冻结金额</div>
+                        <div class="value" id="frozenAmount">¥0.00</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="wallet-main">
+                <div class="wallet-side">
+                    <div class="panel">
+                        <div class="panel-header">
+                            <div>
+                                <div class="panel-title" id="actionTitle">账户充值</div>
+                                <div class="panel-subtitle" id="actionSubtitle">充值后可直接用于课程购买</div>
+                            </div>
+                        </div>
+
+                        <div class="notice" id="walletNotice"></div>
+
+                        <div class="amount-grid" id="presetAmounts">
+                            <div class="amount-chip" data-amount="50">¥50</div>
+                            <div class="amount-chip" data-amount="100">¥100</div>
+                            <div class="amount-chip" data-amount="200">¥200</div>
+                            <div class="amount-chip" data-amount="500">¥500</div>
+                            <div class="amount-chip" data-amount="1000">¥1000</div>
+                            <div class="amount-chip" data-amount="2000">¥2000</div>
+                        </div>
+
+                        <div class="money-input-group">
+                            <span>¥</span>
+                            <input id="moneyInput" type="number" min="1" step="0.01" placeholder="请输入金额">
+                        </div>
+
+                        <div class="panel-tip" id="actionTip">
+                            充值金额会直接增加到账户余额，当前演示环境下为即时到账。
+                        </div>
+
+                        <div class="form-actions">
+                            <button class="btn btn-primary" id="submitBtn" onclick="submitWalletAction()">确认充值</button>
+                            <button class="btn btn-outline" onclick="clearWalletForm()">重置</button>
+                        </div>
+                    </div>
+
+                    <div class="panel">
+                        <div class="panel-header">
+                            <div>
+                                <div class="panel-title">钱包说明</div>
+                                <div class="panel-subtitle">帮助你快速理解当前账户能力</div>
+                            </div>
+                        </div>
+
+                        <div class="summary-card">
+                            <div class="icon">💸</div>
+                            <div>
+                                <h4>余额支付</h4>
+                                <p>余额可直接用于课程购买、预约消费等站内支付场景。</p>
+                            </div>
+                        </div>
+
+                        <div class="summary-card">
+                            <div class="icon">📤</div>
+                            <div>
+                                <h4>提现申请</h4>
+                                <p>提现提交后会记录一笔“处理中”流水，便于后续对账和售后追踪。</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="wallet-content">
+                    <div class="panel">
+                        <div class="panel-header">
+                            <div>
+                                <div class="panel-title">提现状态</div>
+                                <div class="panel-subtitle">查看当前正在处理中的提现笔数和金额</div>
+                            </div>
+                        </div>
+                        <div class="pending-stats">
+                            <div class="pending-stat">
+                                <div class="label">待处理提现笔数</div>
+                                <div class="value" id="pendingWithdrawCount">0</div>
+                            </div>
+                            <div class="pending-stat">
+                                <div class="label">待处理提现金额</div>
+                                <div class="value" id="pendingWithdrawAmount">¥0.00</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="panel">
+                        <div class="panel-header">
+                            <div>
+                                <div class="panel-title">交易流水</div>
+                                <div class="panel-subtitle">查看钱包收入、支出、提现和退款记录</div>
+                            </div>
+                        </div>
+
+                        <div class="toolbar">
+                            <div class="filter-tabs" id="filterTabs">
+                                <div class="filter-tab active" data-type="all">全部</div>
+                                <div class="filter-tab" data-type="1">充值</div>
+                                <div class="filter-tab" data-type="2">消费</div>
+                                <div class="filter-tab" data-type="3">收入</div>
+                                <div class="filter-tab" data-type="4">提现</div>
+                                <div class="filter-tab" data-type="5">退款</div>
+                            </div>
+                            <div class="toolbar-right">
+                                <select class="filter-select" id="statusFilter">
+                                    <option value="all">全部状态</option>
+                                    <option value="0">处理中</option>
+                                    <option value="1">成功</option>
+                                    <option value="2">失败</option>
+                                </select>
+                                <div class="panel-subtitle" id="transactionCount">共 0 条记录</div>
+                            </div>
+                        </div>
+
+                        <div class="transaction-list" id="transactionList">
+                            <div class="empty-state">
+                                <div class="icon">⏳</div>
+                                <div>正在加载交易流水...</div>
+                            </div>
+                        </div>
+
+                        <div class="pager">
+                            <div class="pager-info" id="pagerInfo">第 1 页</div>
+                            <button class="btn btn-outline" id="prevBtn" onclick="changePage(-1)">上一页</button>
+                            <button class="btn btn-outline" id="nextBtn" onclick="changePage(1)">下一页</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/api.js"></script>
+    <script src="js/auth.js"></script>
+    <script>
+        const BACKEND_PAGE_SIZE = 10;
+        const VISIBLE_PAGE_SIZE = 5;
+        let walletAction = 'recharge';
+        let currentPage = 1;
+        let currentTypeFilter = 'all';
+        let currentStatusFilter = 'all';
+        let transactionRecords = [];
+        let transactionPageBuffer = [];
+        let transactionTotal = 0;
+        let walletBalanceCents = 0;
+
+        if (!auth.isLoggedIn()) {
+            location.href = '/login.html';
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            bindPresetAmounts();
+            bindFilterTabs();
+            bindStatusFilter();
+            initActionFromUrl();
+            loadWalletPage();
+        });
+
+        async function loadWalletPage() {
+            await Promise.all([
+                loadWalletSummary(),
+                loadTransactionSummary(),
+                loadTransactions()
+            ]);
+        }
+
+        function centsToYuan(cents) {
+            return `¥${((Number(cents) || 0) / 100).toFixed(2)}`;
+        }
+
+        function yuanToCents(yuan) {
+            return Math.round(Number(yuan) * 100);
+        }
+
+        function bindPresetAmounts() {
+            document.querySelectorAll('.amount-chip').forEach(chip => {
+                chip.addEventListener('click', () => {
+                    document.querySelectorAll('.amount-chip').forEach(item => item.classList.remove('active'));
+                    chip.classList.add('active');
+                    document.getElementById('moneyInput').value = chip.dataset.amount;
+                });
+            });
+        }
+
+        function bindFilterTabs() {
+            document.querySelectorAll('#filterTabs .filter-tab').forEach(tab => {
+                tab.addEventListener('click', async () => {
+                    document.querySelectorAll('#filterTabs .filter-tab').forEach(item => item.classList.remove('active'));
+                    tab.classList.add('active');
+                    currentTypeFilter = tab.dataset.type;
+                    currentPage = 1;
+                    await loadTransactions();
+                });
+            });
+        }
+
+        function bindStatusFilter() {
+            document.getElementById('statusFilter').addEventListener('change', async event => {
+                currentStatusFilter = event.target.value;
+                currentPage = 1;
+                await loadTransactions();
+            });
+        }
+
+        function initActionFromUrl() {
+            const params = new URLSearchParams(location.search);
+            const action = params.get('action');
+            if (action === 'withdraw') {
+                setAction('withdraw', false);
+            } else {
+                setAction('recharge', false);
+            }
+        }
+
+        function setAction(action, syncUrl = true) {
+            walletAction = action;
+
+            const titleMap = {
+                recharge: ['账户充值', '充值后可直接用于课程购买', '充值金额会直接增加到账户余额，提交后可在交易流水中查看记录。', '确认充值'],
+                withdraw: ['申请提现', '提现后会生成一笔待处理流水', '提现金额会先校验当前可用余额，提交后可在交易流水中查看处理状态。', '确认提现']
+            };
+
+            const [title, subtitle, tip, buttonText] = titleMap[action] || titleMap.recharge;
+            document.getElementById('actionTitle').textContent = title;
+            document.getElementById('actionSubtitle').textContent = subtitle;
+            document.getElementById('actionTip').textContent = tip;
+            document.getElementById('submitBtn').textContent = buttonText;
+            document.getElementById('rechargeActionBtn').classList.toggle('active', action === 'recharge');
+            document.getElementById('withdrawActionBtn').classList.toggle('active', action === 'withdraw');
+            clearWalletForm(false);
+
+            if (syncUrl) {
+                const url = new URL(location.href);
+                url.searchParams.set('action', action);
+                history.replaceState(null, '', url.toString());
+            }
+        }
+
+        function clearWalletForm(clearNotice = true) {
+            document.getElementById('moneyInput').value = '';
+            document.querySelectorAll('.amount-chip').forEach(item => item.classList.remove('active'));
+            if (clearNotice) hideNotice();
+        }
+
+        function showNotice(message, type = 'success') {
+            const notice = document.getElementById('walletNotice');
+            notice.className = `notice show ${type}`;
+            notice.textContent = message;
+        }
+
+        function hideNotice() {
+            const notice = document.getElementById('walletNotice');
+            notice.className = 'notice';
+            notice.textContent = '';
+        }
+
+        async function loadWalletSummary() {
+            try {
+                const wallet = await api.wallet.getBalance();
+                walletBalanceCents = Number(wallet?.balance || 0);
+
+                document.getElementById('walletBalance').textContent = centsToYuan(wallet.balance);
+                document.getElementById('totalIncome').textContent = centsToYuan(wallet.totalIncome);
+                document.getElementById('totalExpend').textContent = centsToYuan(wallet.totalExpend);
+                document.getElementById('frozenAmount').textContent = centsToYuan(wallet.frozenAmount);
+
+                const user = auth.getUser();
+                if (user) {
+                    user.balance = walletBalanceCents;
+                    auth.setUser(user);
+                }
+                if (typeof updateHeaderUser === 'function') {
+                    updateHeaderUser();
+                }
+            } catch (e) {
+                showNotice(e.message || '加载钱包信息失败', 'error');
+            }
+        }
+
+        async function loadTransactionSummary() {
+            try {
+                const summary = await api.transaction.summary();
+                document.getElementById('pendingWithdrawCount').textContent = String(summary?.pendingWithdrawCount || 0);
+                document.getElementById('pendingWithdrawAmount').textContent = centsToYuan(summary?.pendingWithdrawAmount || 0);
+            } catch (e) {
+                document.getElementById('pendingWithdrawCount').textContent = '0';
+                document.getElementById('pendingWithdrawAmount').textContent = '¥0.00';
+            }
+        }
+
+        async function submitWalletAction() {
+            hideNotice();
+            const amount = Number(document.getElementById('moneyInput').value);
+            if (!amount || amount <= 0) {
+                showNotice('请输入正确的金额', 'error');
+                return;
+            }
+
+            const cents = yuanToCents(amount);
+            if (walletAction === 'withdraw' && cents > walletBalanceCents) {
+                showNotice('提现金额不能超过当前可用余额', 'error');
+                return;
+            }
+
+            try {
+                if (walletAction === 'withdraw') {
+                    await api.wallet.withdraw(cents);
+                    showNotice('提现申请已提交，可在流水中查看处理状态。');
+                } else {
+                    await api.wallet.recharge(cents);
+                    showNotice('充值成功，余额已更新。');
+                }
+
+                clearWalletForm(false);
+                currentPage = 1;
+                await Promise.all([
+                    loadWalletSummary(),
+                    loadTransactionSummary(),
+                    loadTransactions()
+                ]);
+            } catch (e) {
+                showNotice(e.message || '操作失败，请稍后重试', 'error');
+            }
+        }
+
+        async function loadTransactions() {
+            try {
+                const pagesPerBackendPage = BACKEND_PAGE_SIZE / VISIBLE_PAGE_SIZE;
+                const backendPage = Math.floor((currentPage - 1) / pagesPerBackendPage) + 1;
+                const params = { current: backendPage };
+                if (currentTypeFilter !== 'all') {
+                    params.type = Number(currentTypeFilter);
+                }
+                if (currentStatusFilter !== 'all') {
+                    params.status = Number(currentStatusFilter);
+                }
+
+                const data = await api.transaction.list(params);
+                transactionPageBuffer = Array.isArray(data?.records) ? data.records : [];
+                transactionTotal = Number(data?.total || 0);
+                const pageOffset = ((currentPage - 1) % pagesPerBackendPage) * VISIBLE_PAGE_SIZE;
+                transactionRecords = transactionPageBuffer.slice(pageOffset, pageOffset + VISIBLE_PAGE_SIZE);
+
+                renderTransactions();
+                updatePagerState();
+            } catch (e) {
+                transactionRecords = [];
+                transactionPageBuffer = [];
+                transactionTotal = 0;
+                document.getElementById('transactionCount').textContent = '共 0 条记录';
+                document.getElementById('transactionList').innerHTML = `
+                    <div class="empty-state">
+                        <div class="icon">⚠️</div>
+                        <div>交易流水加载失败，请稍后刷新重试</div>
+                    </div>
+                `;
+                updatePagerState();
+            }
+        }
+
+        function getTypeMeta(type) {
+            const map = {
+                1: { cls: 'recharge', icon: '💸', title: '账户充值', direction: 'in' },
+                2: { cls: 'expend', icon: '🧾', title: '课程消费', direction: 'out' },
+                3: { cls: 'income', icon: '💼', title: '课程收入', direction: 'in' },
+                4: { cls: 'withdraw', icon: '📤', title: '提现申请', direction: 'out' },
+                5: { cls: 'refund', icon: '↩️', title: '退款入账', direction: 'in' }
+            };
+            return map[type] || { cls: 'recharge', icon: '💰', title: '钱包变动', direction: 'in' };
+        }
+
+        function getStatusMeta(status) {
+            const map = {
+                0: ['pending', '处理中'],
+                1: ['success', '成功'],
+                2: ['failed', '失败']
+            };
+            return map[status] || ['pending', '处理中'];
+        }
+
+        function getTypeText(type) {
+            return getTypeMeta(type).title;
+        }
+
+        function getStatusText(status) {
+            return getStatusMeta(status)[1];
+        }
+
+        function formatTime(time) {
+            if (!time) return '--';
+            return String(time).replace('T', ' ');
+        }
+
+        function renderTransactions() {
+            const list = document.getElementById('transactionList');
+            document.getElementById('transactionCount').textContent = '共 ' + transactionTotal + ' 条记录';
+
+            if (!transactionRecords.length) {
+                list.innerHTML = `
+                    <div class="empty-state">
+                        <div class="icon">-</div>
+                        <div>当前筛选条件下暂无交易记录</div>
+                    </div>
+                `;
+                return;
+            }
+
+            list.innerHTML = transactionRecords.map(item => {
+                const typeMeta = getTypeMeta(item.type);
+                const statusInfo = getStatusMeta(item.status);
+                const statusClass = statusInfo[0];
+                const statusText = statusInfo[1];
+                const sign = typeMeta.direction === 'in' ? '+' : '-';
+                const amount = sign + centsToYuan(item.amount).slice(1);
+                const orderText = item.relatedOrderId ? ' · 关联订单 #' + item.relatedOrderId : '';
+                return `
+                    <div class="transaction-item ${typeMeta.cls}">
+                        <div class="icon">${typeMeta.icon}</div>
+                        <div class="transaction-main">
+                            <h4>${item.remark || typeMeta.title}</h4>
+                            <p>${typeMeta.title}${orderText}</p>
+                            <div class="meta">${formatTime(item.createTime)}</div>
+                        </div>
+                        <div class="transaction-side">
+                            <div class="amount ${typeMeta.direction}">${amount}</div>
+                            <div class="balance-after">余额 ${centsToYuan(item.balanceAfter)}</div>
+                            <span class="status-badge ${statusClass}">${statusText}</span>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function updatePagerState() {
+            const totalPages = Math.max(1, Math.ceil(transactionTotal / VISIBLE_PAGE_SIZE));
+            document.getElementById('prevBtn').disabled = currentPage <= 1;
+            document.getElementById('nextBtn').disabled = currentPage >= totalPages;
+            document.getElementById('pagerInfo').textContent = '第 ' + currentPage + ' 页 / 共 ' + totalPages + ' 页';
+        }
+
+        async function changePage(delta) {
+            const totalPages = Math.max(1, Math.ceil(transactionTotal / VISIBLE_PAGE_SIZE));
+            const nextPage = currentPage + delta;
+            if (nextPage < 1 || nextPage > totalPages) return;
+            currentPage = nextPage;
+            await loadTransactions();
+        }
+    </script>
+</body>
+
+</html>

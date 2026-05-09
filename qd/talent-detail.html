@@ -1,0 +1,1038 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>导师详情 - SkillShare</title>
+    <link rel="stylesheet" href="css/common.css">
+    <style>
+        .talent-page {
+            padding: 40px 0 56px;
+        }
+
+        .talent-hero {
+            position: relative;
+            overflow: hidden;
+            background: linear-gradient(135deg, #ff6b6b 0%, #ff8e8e 100%);
+            border-radius: 28px;
+            padding: 42px 44px;
+            color: #fff;
+            box-shadow: 0 20px 48px rgba(255, 107, 107, 0.2);
+            margin-bottom: 28px;
+        }
+
+        .talent-hero::before,
+        .talent-hero::after {
+            content: '';
+            position: absolute;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.08);
+            pointer-events: none;
+        }
+
+        .talent-hero::before {
+            width: 420px;
+            height: 420px;
+            right: -120px;
+            top: -150px;
+        }
+
+        .talent-hero::after {
+            width: 260px;
+            height: 260px;
+            right: 120px;
+            bottom: -120px;
+        }
+
+        .talent-hero-inner {
+            position: relative;
+            display: flex;
+            justify-content: space-between;
+            gap: 28px;
+            align-items: center;
+        }
+
+        .talent-profile {
+            display: flex;
+            align-items: center;
+            gap: 28px;
+            min-width: 0;
+        }
+
+        .talent-avatar {
+            width: 128px;
+            height: 128px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 5px solid rgba(255, 255, 255, 0.26);
+            box-shadow: 0 16px 36px rgba(0, 0, 0, 0.12);
+            background: rgba(255, 255, 255, 0.18);
+            flex-shrink: 0;
+        }
+
+        .talent-meta {
+            min-width: 0;
+        }
+
+        .talent-name {
+            font-size: 44px;
+            font-weight: 800;
+            line-height: 1.15;
+            margin-bottom: 10px;
+            word-break: break-word;
+        }
+
+        .talent-title {
+            font-size: 18px;
+            opacity: 0.92;
+            margin-bottom: 22px;
+        }
+
+        .talent-stats {
+            display: flex;
+            gap: 28px;
+            flex-wrap: wrap;
+        }
+
+        .talent-stat .value {
+            display: block;
+            font-size: 24px;
+            font-weight: 800;
+            margin-bottom: 4px;
+        }
+
+        .talent-stat .label {
+            font-size: 14px;
+            opacity: 0.86;
+        }
+
+        .talent-actions {
+            display: flex;
+            gap: 16px;
+            flex-wrap: wrap;
+            justify-content: flex-end;
+            align-self: flex-start;
+        }
+
+        .talent-action-btn {
+            min-width: 146px;
+            padding: 14px 24px;
+            border-radius: 18px;
+            border: 1px solid rgba(255, 255, 255, 0.26);
+            background: rgba(255, 255, 255, 0.14);
+            color: #fff;
+            font-size: 18px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: transform 0.2s ease, background 0.2s ease;
+        }
+
+        .talent-action-btn:hover {
+            transform: translateY(-1px);
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .talent-action-btn.is-following {
+            background: #fff;
+            color: var(--primary-color);
+            border-color: rgba(255, 255, 255, 0.9);
+        }
+
+        .talent-layout {
+            display: grid;
+            grid-template-columns: minmax(0, 1.8fr) 360px;
+            gap: 24px;
+            align-items: start;
+        }
+
+        .main-column,
+        .side-column {
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
+
+        .section-card {
+            background: #fff;
+            border-radius: 24px;
+            box-shadow: var(--shadow);
+            padding: 28px;
+        }
+
+        .section-title {
+            font-size: 28px;
+            font-weight: 800;
+            margin-bottom: 20px;
+        }
+
+        .section-subtitle {
+            color: var(--text-light);
+            font-size: 15px;
+            margin-top: -8px;
+            margin-bottom: 20px;
+        }
+
+        .intro-text {
+            color: var(--text-light);
+            line-height: 1.9;
+            font-size: 16px;
+            white-space: pre-wrap;
+        }
+
+        .course-list {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .course-item {
+            display: grid;
+            grid-template-columns: 176px 1fr auto;
+            gap: 20px;
+            padding: 18px;
+            border: 1px solid var(--border-color);
+            border-radius: 22px;
+            cursor: pointer;
+            transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+        }
+
+        .course-item:hover {
+            transform: translateY(-1px);
+            border-color: rgba(255, 107, 107, 0.22);
+            box-shadow: 0 16px 30px rgba(15, 23, 42, 0.08);
+        }
+
+        .course-cover {
+            width: 176px;
+            height: 124px;
+            object-fit: cover;
+            border-radius: 18px;
+            background: var(--bg-color);
+        }
+
+        .course-body h3 {
+            font-size: 24px;
+            line-height: 1.35;
+            margin-bottom: 12px;
+        }
+
+        .course-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 12px;
+        }
+
+        .course-tag {
+            padding: 6px 12px;
+            border-radius: 999px;
+            background: rgba(255, 107, 107, 0.1);
+            color: var(--primary-color);
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .course-desc {
+            color: var(--text-light);
+            line-height: 1.7;
+            font-size: 15px;
+        }
+
+        .course-side {
+            text-align: right;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            align-items: flex-end;
+            gap: 16px;
+        }
+
+        .course-price {
+            color: var(--primary-color);
+            font-size: 34px;
+            font-weight: 800;
+            line-height: 1;
+        }
+
+        .course-link {
+            color: var(--text-light);
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .placeholder-box {
+            border: 1px dashed rgba(255, 107, 107, 0.22);
+            border-radius: 20px;
+            padding: 22px;
+            background: linear-gradient(180deg, rgba(255, 107, 107, 0.04), rgba(255, 255, 255, 0.9));
+            color: var(--text-light);
+            line-height: 1.8;
+        }
+
+        .skill-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .skill-tag {
+            padding: 8px 14px;
+            border-radius: 999px;
+            background: var(--bg-color);
+            color: var(--text-color);
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .slot-list,
+        .related-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .slot-item,
+        .related-item {
+            border: 1px solid var(--border-color);
+            border-radius: 18px;
+            padding: 14px 16px;
+            background: #fff;
+        }
+
+        .slot-item {
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+            align-items: center;
+        }
+
+        .slot-main {
+            min-width: 0;
+        }
+
+        .slot-date {
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+
+        .slot-time {
+            color: var(--text-light);
+            font-size: 14px;
+        }
+
+        .slot-item .btn {
+            white-space: nowrap;
+            min-width: 88px;
+        }
+
+        .related-item {
+            display: grid;
+            grid-template-columns: 56px 1fr auto;
+            gap: 12px;
+            align-items: center;
+            cursor: pointer;
+            transition: box-shadow 0.2s ease, transform 0.2s ease;
+        }
+
+        .related-item:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 12px 28px rgba(15, 23, 42, 0.08);
+        }
+
+        .related-avatar {
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            object-fit: cover;
+            background: var(--bg-color);
+        }
+
+        .related-name {
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+
+        .related-meta {
+            color: var(--text-light);
+            font-size: 13px;
+        }
+
+        .empty-state {
+            color: var(--text-lighter);
+            font-size: 15px;
+            padding: 8px 0;
+        }
+
+        .dialog-mask {
+            position: fixed;
+            inset: 0;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+            background: rgba(15, 23, 42, 0.38);
+            backdrop-filter: blur(6px);
+            z-index: 1000;
+        }
+
+        .dialog-mask.show {
+            display: flex;
+        }
+
+        .dialog-card {
+            width: min(460px, 100%);
+            background: #fff;
+            border-radius: 24px;
+            box-shadow: 0 28px 70px rgba(15, 23, 42, 0.18);
+            padding: 28px;
+        }
+
+        .dialog-badge {
+            width: 56px;
+            height: 56px;
+            border-radius: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+            background: rgba(255, 107, 107, 0.12);
+            margin-bottom: 18px;
+        }
+
+        .dialog-title {
+            font-size: 24px;
+            font-weight: 700;
+            margin-bottom: 12px;
+        }
+
+        .dialog-message {
+            color: var(--text-light);
+            font-size: 15px;
+            line-height: 1.8;
+        }
+
+        .dialog-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 12px;
+            margin-top: 24px;
+            flex-wrap: wrap;
+        }
+
+        @media (max-width: 1080px) {
+            .talent-layout {
+                grid-template-columns: 1fr;
+            }
+
+            .talent-hero-inner {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .talent-actions {
+                width: 100%;
+                justify-content: flex-start;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .talent-page {
+                padding: 24px 0 40px;
+            }
+
+            .talent-hero {
+                padding: 28px 22px;
+                border-radius: 24px;
+            }
+
+            .talent-profile {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 20px;
+            }
+
+            .talent-name {
+                font-size: 34px;
+            }
+
+            .course-item {
+                grid-template-columns: 1fr;
+            }
+
+            .course-cover {
+                width: 100%;
+                height: 180px;
+            }
+
+            .course-side {
+                align-items: flex-start;
+                text-align: left;
+            }
+
+            .slot-item {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <header class="header">
+        <div class="container">
+            <a href="/" class="logo">
+                <span class="logo-icon">🎓</span>
+                <span>SkillShare</span>
+            </a>
+            <nav class="nav">
+                <a href="/">首页</a>
+                <a href="/discover.html">发现</a>
+                <a href="/showcase.html">社区</a>
+            </nav>
+            <div class="user-info"></div>
+        </div>
+    </header>
+
+    <main class="talent-page">
+        <div class="container">
+            <section class="talent-hero">
+                <div class="talent-hero-inner">
+                    <div class="talent-profile">
+                        <img id="talentAvatar" class="talent-avatar" src="/images/default-avatar.png" alt="导师头像">
+                        <div class="talent-meta">
+                            <h1 class="talent-name" id="talentName">加载中...</h1>
+                            <div class="talent-title" id="talentTitle">正在加载导师信息</div>
+                            <div class="talent-stats">
+                                <div class="talent-stat">
+                                    <span class="value" id="talentScore">5.0</span>
+                                    <span class="label">评分</span>
+                                </div>
+                                <div class="talent-stat">
+                                    <span class="value" id="talentCourseCount">0</span>
+                                    <span class="label">授课</span>
+                                </div>
+                                <div class="talent-stat">
+                                    <span class="value" id="talentStudentCount">0</span>
+                                    <span class="label">学员</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="talent-actions">
+                        <button class="talent-action-btn" id="followBtn" onclick="followTalent()">+ 关注</button>
+                        <button class="talent-action-btn" onclick="consultTalent()">咨询</button>
+                    </div>
+                </div>
+            </section>
+
+            <div class="talent-layout">
+                <div class="main-column">
+                    <section class="section-card">
+                        <h2 class="section-title">导师介绍</h2>
+                        <div class="intro-text" id="talentIntro">正在加载导师介绍...</div>
+                    </section>
+
+                    <section class="section-card">
+                        <h2 class="section-title">在售课程</h2>
+                        <div class="section-subtitle">看看这位导师当前可报名的课程与方向。</div>
+                        <div class="course-list" id="courseList">
+                            <div class="empty-state">正在加载课程...</div>
+                        </div>
+                    </section>
+
+                    <section class="section-card">
+                        <h2 class="section-title">学习反馈</h2>
+                        <div class="placeholder-box" id="reviewPlaceholder">
+                            暂时还没有单独的导师评价接口，这里先保留为导师展示区。你可以先从课程详情页查看课程评价与学习反馈。
+                        </div>
+                    </section>
+                </div>
+
+                <aside class="side-column">
+                    <section class="section-card">
+                        <h3 class="section-title">擅长技能</h3>
+                        <div class="skill-tags" id="skillTags">
+                            <span class="empty-state">正在整理技能标签...</span>
+                        </div>
+                    </section>
+
+                    <section class="section-card">
+                        <h3 class="section-title">可预约时间</h3>
+                        <div class="section-subtitle">选择可用时段后可直接发起预约。</div>
+                        <div class="slot-list" id="timeSlotList">
+                            <div class="empty-state">正在加载可预约时间...</div>
+                        </div>
+                    </section>
+
+                    <section class="section-card">
+                        <h3 class="section-title">相似导师</h3>
+                        <div class="related-list" id="relatedTalentList">
+                            <div class="empty-state">正在加载相似导师...</div>
+                        </div>
+                    </section>
+                </aside>
+            </div>
+        </div>
+    </main>
+
+    <div class="dialog-mask" id="dialogMask">
+        <div class="dialog-card" role="dialog" aria-modal="true" aria-labelledby="dialogTitle">
+            <div class="dialog-badge" id="dialogBadge">💬</div>
+            <div class="dialog-title" id="dialogTitle">提示</div>
+            <div class="dialog-message" id="dialogMessage">请稍后重试。</div>
+            <div class="dialog-actions">
+                <button class="btn btn-outline" id="dialogCancelBtn" type="button">取消</button>
+                <button class="btn btn-primary" id="dialogConfirmBtn" type="button">确定</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/api.js"></script>
+    <script src="js/auth.js"></script>
+    <script>
+        let talentId = null;
+        let talentDetail = null;
+        let followUserId = null;
+        let isFollowed = false;
+        let dialogConfirmHandler = null;
+        let dialogCancelHandler = null;
+
+        document.addEventListener('DOMContentLoaded', async () => {
+            bindDialogActions();
+
+            const params = new URLSearchParams(location.search);
+            talentId = params.get('id');
+
+            if (!talentId) {
+                showDialog({
+                    title: '导师不存在',
+                    message: '没有找到导师编号，马上带你返回发现页。',
+                    confirmText: '返回发现',
+                    hideCancel: true,
+                    onConfirm: () => {
+                        location.href = '/discover.html';
+                    }
+                });
+                return;
+            }
+
+            await loadPageData();
+        });
+
+        function bindDialogActions() {
+            document.getElementById('dialogConfirmBtn').addEventListener('click', () => {
+                const handler = dialogConfirmHandler;
+                closeDialog();
+                if (typeof handler === 'function') handler();
+            });
+
+            document.getElementById('dialogCancelBtn').addEventListener('click', () => {
+                const handler = dialogCancelHandler;
+                closeDialog();
+                if (typeof handler === 'function') handler();
+            });
+        }
+
+        function showDialog({
+            title = '提示',
+            message = '',
+            confirmText = '确定',
+            cancelText = '取消',
+            hideCancel = false,
+            badge = '💬',
+            onConfirm = null,
+            onCancel = null
+        } = {}) {
+            document.getElementById('dialogTitle').textContent = title;
+            document.getElementById('dialogMessage').textContent = message;
+            document.getElementById('dialogBadge').textContent = badge;
+            document.getElementById('dialogConfirmBtn').textContent = confirmText;
+            document.getElementById('dialogCancelBtn').textContent = cancelText;
+            document.getElementById('dialogCancelBtn').style.display = hideCancel ? 'none' : 'inline-flex';
+            document.getElementById('dialogMask').classList.add('show');
+            dialogConfirmHandler = onConfirm;
+            dialogCancelHandler = onCancel;
+        }
+
+        function closeDialog() {
+            document.getElementById('dialogMask').classList.remove('show');
+            dialogConfirmHandler = null;
+            dialogCancelHandler = null;
+        }
+
+        async function loadPageData() {
+            try {
+                const data = await api.talent.getById(talentId);
+                talentDetail = data || {};
+                followUserId = talentDetail.userId || talentDetail.user_id || null;
+                renderTalent(talentDetail);
+
+                await Promise.all([
+                    loadTalentCourses(),
+                    loadFollowState(),
+                    loadAvailableSlots(),
+                    loadRelatedTalents()
+                ]);
+            } catch (e) {
+                showDialog({
+                    title: '加载失败',
+                    message: e.message || '导师信息加载失败，请稍后再试。',
+                    confirmText: '返回发现',
+                    hideCancel: true,
+                    badge: '⚠️',
+                    onConfirm: () => {
+                        location.href = '/discover.html';
+                    }
+                });
+            }
+        }
+
+        function parseImageList(value) {
+            if (!value) return [];
+            if (Array.isArray(value)) return value.filter(Boolean);
+            return String(value)
+                .split(/[,，\n\r\t ]+/)
+                .map(item => item.trim())
+                .filter(Boolean);
+        }
+
+        function pickAvatar(item) {
+            const images = parseImageList(item?.images);
+            return images[0] || item?.avatar || item?.icon || '/images/default-avatar.png';
+        }
+
+        function pickCourseCover(item) {
+            const images = parseImageList(item?.images);
+            return item?.cover || item?.coverUrl || item?.image || item?.thumbnail || images[0] || '/images/default-course.png';
+        }
+
+        function parseTags(value) {
+            if (!value) return [];
+            if (Array.isArray(value)) return value.filter(Boolean);
+            return String(value)
+                .split(/[、,，/|；;\n\r]+/)
+                .map(item => item.trim())
+                .filter(Boolean);
+        }
+
+        function centsToYuan(amount) {
+            return `¥${((Number(amount) || 0) / 100).toFixed(2)}`;
+        }
+
+        function normalizeRating(...candidates) {
+            for (const candidate of candidates) {
+                const value = Number(candidate);
+                if (!Number.isFinite(value) || value <= 0) continue;
+                if (value <= 5) return value.toFixed(1);
+                if (value <= 50) return (value / 10).toFixed(1);
+            }
+            return '5.0';
+        }
+
+        function formatCount(value) {
+            return Number(value) || 0;
+        }
+
+        function renderTalent(data) {
+            const name = data.name || data.nickName || data.nickname || '导师详情';
+            const title = data.title || data.position || data.profession || '专业导师';
+            const intro = data.intro || data.description || data.profile || '这位导师暂时还没有补充详细介绍。';
+            const score = normalizeRating(data.avgRating, data.rating, data.score);
+            const courseCount = formatCount(data.courseCount ?? data.courseNum ?? data.lessonCount);
+            const studentCount = formatCount(data.studentCount ?? data.studentNum ?? data.fansCount);
+            const skillTags = parseTags(data.skills || data.tags || data.specialty || data.specialities);
+
+            document.title = `${name} - SkillShare`;
+            document.getElementById('talentAvatar').src = pickAvatar(data);
+            document.getElementById('talentAvatar').alt = `${name}头像`;
+            document.getElementById('talentName').textContent = name;
+            document.getElementById('talentTitle').textContent = title;
+            document.getElementById('talentIntro').textContent = intro;
+            document.getElementById('talentScore').textContent = score;
+            document.getElementById('talentCourseCount').textContent = courseCount;
+            document.getElementById('talentStudentCount').textContent = studentCount;
+
+            renderSkillTags(skillTags);
+        }
+
+        function renderSkillTags(tags) {
+            const container = document.getElementById('skillTags');
+            if (!tags.length) {
+                container.innerHTML = '<div class="empty-state">暂未设置技能标签</div>';
+                return;
+            }
+
+            container.innerHTML = tags
+                .map(tag => `<span class="skill-tag">${escapeHtml(tag)}</span>`)
+                .join('');
+        }
+
+        async function loadTalentCourses() {
+            try {
+                const courses = await api.course.getTalentCourses(talentId);
+                const list = Array.isArray(courses) ? courses : [];
+                renderCourses(list);
+                if (talentDetail && !Number(document.getElementById('talentCourseCount').textContent)) {
+                    document.getElementById('talentCourseCount').textContent = list.length;
+                }
+            } catch (e) {
+                document.getElementById('courseList').innerHTML = '<div class="empty-state">课程加载失败，请稍后再试。</div>';
+            }
+        }
+
+        function renderCourses(courses) {
+            const container = document.getElementById('courseList');
+            if (!courses.length) {
+                container.innerHTML = '<div class="empty-state">这位导师暂时还没有上架课程。</div>';
+                return;
+            }
+
+            container.innerHTML = courses.map(course => {
+                const title = course.title || course.name || '课程详情';
+                const cover = pickCourseCover(course);
+                const desc = course.description || course.summary || '这门课程暂时还没有补充简介。';
+                const typeName = course.typeName || course.type_name || '课程';
+                const duration = course.duration ? `时长 ${course.duration} 分钟` : '';
+                const price = centsToYuan(course.price ?? course.originalPrice ?? 0);
+
+                return `
+                    <article class="course-item" onclick="goToCourse('${String(course.id)}')">
+                        <img class="course-cover" src="${cover}" alt="${escapeHtml(title)}">
+                        <div class="course-body">
+                            <h3>${escapeHtml(title)}</h3>
+                            <div class="course-tags">
+                                <span class="course-tag">${escapeHtml(typeName)}</span>
+                                ${duration ? `<span class="course-tag">${escapeHtml(duration)}</span>` : ''}
+                            </div>
+                            <div class="course-desc">${escapeHtml(desc)}</div>
+                        </div>
+                        <div class="course-side">
+                            <div class="course-price">${price}</div>
+                            <div class="course-link">查看课程详情</div>
+                        </div>
+                    </article>
+                `;
+            }).join('');
+        }
+
+        async function loadFollowState() {
+            if (!followUserId || !auth.isLoggedIn()) {
+                updateFollowButton();
+                return;
+            }
+
+            try {
+                isFollowed = !!(await api.follow.isFollow(followUserId));
+            } catch (e) {
+                isFollowed = false;
+            }
+            updateFollowButton();
+        }
+
+        function updateFollowButton() {
+            const btn = document.getElementById('followBtn');
+            btn.classList.toggle('is-following', isFollowed);
+            btn.textContent = isFollowed ? '已关注' : '+ 关注';
+        }
+
+        async function followTalent() {
+            if (!auth.isLoggedIn()) {
+                showDialog({
+                    title: '请先登录',
+                    message: '登录后才可以关注导师，我们先带你去登录页。',
+                    confirmText: '去登录',
+                    cancelText: '稍后再说',
+                    badge: '🔐',
+                    onConfirm: () => {
+                        location.href = '/login.html';
+                    }
+                });
+                return;
+            }
+
+            if (!followUserId) {
+                showDialog({
+                    title: '无法关注',
+                    message: '当前导师信息不完整，暂时无法完成关注操作。',
+                    hideCancel: true,
+                    badge: '⚠️'
+                });
+                return;
+            }
+
+            try {
+                await api.follow.setFollow(followUserId, !isFollowed);
+                isFollowed = !isFollowed;
+                updateFollowButton();
+                showDialog({
+                    title: isFollowed ? '关注成功' : '已取消关注',
+                    message: isFollowed ? '后续你可以在“我的关注”里快速找到这位导师。' : '这位导师已从你的关注列表移除。',
+                    confirmText: '知道了',
+                    hideCancel: true,
+                    badge: isFollowed ? '🎉' : '✨'
+                });
+            } catch (e) {
+                showDialog({
+                    title: '关注失败',
+                    message: e.message || '关注操作失败，请稍后再试。',
+                    confirmText: '知道了',
+                    hideCancel: true,
+                    badge: '⚠️'
+                });
+            }
+        }
+
+        function consultTalent() {
+            showDialog({
+                title: '咨询入口',
+                message: '当前版本暂未接入站内聊天，你可以先从课程页查看课程信息，或通过预约时段与导师建立联系。',
+                confirmText: '我知道了',
+                hideCancel: true,
+                badge: '💬'
+            });
+        }
+
+        async function loadAvailableSlots() {
+            const container = document.getElementById('timeSlotList');
+            const today = new Date().toISOString().slice(0, 10);
+
+            try {
+                const slots = await api.timeSlot.available(talentId, today);
+                const list = Array.isArray(slots) ? slots : [];
+                renderTimeSlots(list);
+            } catch (e) {
+                container.innerHTML = '<div class="empty-state">可预约时间加载失败，请稍后再试。</div>';
+            }
+        }
+
+        function renderTimeSlots(slots) {
+            const container = document.getElementById('timeSlotList');
+            if (!slots.length) {
+                container.innerHTML = '<div class="empty-state">最近暂时没有开放预约时段。</div>';
+                return;
+            }
+
+            container.innerHTML = slots.slice(0, 6).map(slot => {
+                const dateText = slot.date || slot.day || slot.bookingDate || '--';
+                const timeText = `${slot.startTime || slot.start || '--'} - ${slot.endTime || slot.end || '--'}`;
+                const slotId = String(slot.id || '');
+
+                return `
+                    <div class="slot-item">
+                        <div class="slot-main">
+                            <div class="slot-date">${escapeHtml(dateText)}</div>
+                            <div class="slot-time">${escapeHtml(timeText)}</div>
+                        </div>
+                        <button class="btn btn-primary" onclick="bookSlot('${slotId}')">预约</button>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        async function bookSlot(slotId) {
+            if (!slotId) return;
+
+            if (!auth.isLoggedIn()) {
+                showDialog({
+                    title: '请先登录',
+                    message: '登录后才可以预约导师时段。',
+                    confirmText: '去登录',
+                    cancelText: '稍后再说',
+                    badge: '🔐',
+                    onConfirm: () => {
+                        location.href = '/login.html';
+                    }
+                });
+                return;
+            }
+
+            try {
+                await api.lessonBooking.create({ slotId: Number(slotId) });
+                showDialog({
+                    title: '预约成功',
+                    message: '这次预约已经提交成功，你可以在“我的预约”里查看处理结果。',
+                    confirmText: '查看我的预约',
+                    cancelText: '留在当前页',
+                    badge: '📅',
+                    onConfirm: () => {
+                        location.href = '/bookings.html';
+                    }
+                });
+            } catch (e) {
+                showDialog({
+                    title: '预约失败',
+                    message: e.message || '当前时段可能刚被约满，请换一个时间再试。',
+                    confirmText: '知道了',
+                    hideCancel: true,
+                    badge: '⚠️'
+                });
+            }
+        }
+
+        async function loadRelatedTalents() {
+            const container = document.getElementById('relatedTalentList');
+            const typeId = talentDetail?.typeId || talentDetail?.type_id || talentDetail?.categoryId || talentDetail?.category_id;
+
+            if (!typeId) {
+                container.innerHTML = '<div class="empty-state">暂时没有可推荐的相似导师。</div>';
+                return;
+            }
+
+            try {
+                const result = await api.talent.getByType({ typeId, current: 1 });
+                const records = Array.isArray(result?.records) ? result.records : (Array.isArray(result) ? result : []);
+                const list = records.filter(item => String(item.id) !== String(talentId)).slice(0, 4);
+                renderRelatedTalents(list);
+            } catch (e) {
+                container.innerHTML = '<div class="empty-state">相似导师加载失败，请稍后再试。</div>';
+            }
+        }
+
+        function renderRelatedTalents(list) {
+            const container = document.getElementById('relatedTalentList');
+            if (!list.length) {
+                container.innerHTML = '<div class="empty-state">暂时没有可推荐的相似导师。</div>';
+                return;
+            }
+
+            container.innerHTML = list.map(item => {
+                const name = item.name || item.nickName || item.nickname || '导师';
+                const title = item.title || item.position || item.profession || '专业导师';
+                const avatar = pickAvatar(item);
+                const score = normalizeRating(item.avgRating, item.rating, item.score);
+                return `
+                    <article class="related-item" onclick="goToTalent('${String(item.id)}')">
+                        <img class="related-avatar" src="${avatar}" alt="${escapeHtml(name)}">
+                        <div>
+                            <div class="related-name">${escapeHtml(name)}</div>
+                            <div class="related-meta">${escapeHtml(title)} · 评分 ${score}</div>
+                        </div>
+                        <span class="course-link">查看</span>
+                    </article>
+                `;
+            }).join('');
+        }
+
+        function goToCourse(id) {
+            if (!id) return;
+            location.href = `/course-detail.html?id=${encodeURIComponent(id)}`;
+        }
+
+        function goToTalent(id) {
+            if (!id) return;
+            location.href = `/talent-detail.html?id=${encodeURIComponent(id)}`;
+        }
+
+        function escapeHtml(value) {
+            return String(value ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+    </script>
+</body>
+
+</html>

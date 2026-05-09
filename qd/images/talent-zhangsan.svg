@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#3c8ce7"/>
+      <stop offset="100%" stop-color="#00c6ff"/>
+    </linearGradient>
+  </defs>
+  <rect width="160" height="160" rx="36" fill="url(#bg)"/>
+  <circle cx="80" cy="60" r="28" fill="#f8d8c0"/>
+  <path d="M36 142c8-26 26-40 44-40s36 14 44 40" fill="#173b6b"/>
+  <path d="M54 54c4-18 18-28 32-28s28 10 32 28c-10-8-22-12-32-12s-22 4-32 12z" fill="#173b6b"/>
+  <text x="80" y="146" text-anchor="middle" font-family="Arial, sans-serif" font-size="18" fill="#ffffff">ZHANG SAN</text>
+</svg>

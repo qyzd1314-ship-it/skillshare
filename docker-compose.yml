@@ -1,0 +1,62 @@
+version: '3.8'
+
+services:
+  # 应用服务
+  skillshare:
+    build: .
+    container_name: skillshare-app
+    ports:
+      - "8081:8081"
+    environment:
+      - SPRING_PROFILES_ACTIVE=prod
+      - SPRING_DATASOURCE_URL=jdbc:mysql://mysql:3306/skillshare?useSSL=false&serverTimezone=UTC&allowPublicKeyRetrieval=true
+      - SPRING_DATASOURCE_USERNAME=root
+      - SPRING_DATASOURCE_PASSWORD=123456
+      - SPRING_REDIS_HOST=redis
+      - SPRING_REDIS_PORT=6379
+      - SPRING_REDIS_PASSWORD=
+    depends_on:
+      - mysql
+      - redis
+    networks:
+      - skillshare-network
+    restart: unless-stopped
+
+  # MySQL服务
+  mysql:
+    image: mysql:8.0
+    container_name: skillshare-mysql
+    ports:
+      - "3306:3306"
+    environment:
+      - MYSQL_ROOT_PASSWORD=123456
+      - MYSQL_DATABASE=skillshare
+      - MYSQL_CHARSET=utf8mb4
+      - MYSQL_COLLATION=utf8mb4_unicode_ci
+    volumes:
+      - mysql-data:/var/lib/mysql
+      - ./src/main/resources/db/skillshare.sql:/docker-entrypoint-initdb.d/init.sql
+    networks:
+      - skillshare-network
+    restart: unless-stopped
+    command: --default-authentication-plugin=mysql_native_password
+
+  # Redis服务
+  redis:
+    image: redis:6.2-alpine
+    container_name: skillshare-redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis-data:/data
+    networks:
+      - skillshare-network
+    restart: unless-stopped
+
+volumes:
+  mysql-data:
+  redis-data:
+
+networks:
+  skillshare-network:
+    driver: bridge

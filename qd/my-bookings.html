@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>我的预约 - SkillShare</title>
+  <link rel="stylesheet" href="css/common.css" />
+  <style>
+    .page {
+      padding: 40px 0;
+    }
+
+    .card {
+      background: #fff;
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .card-header {
+      padding: 20px 24px;
+      border-bottom: 1px solid var(--border-color);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .card-header h1 {
+      font-size: 20px;
+      margin: 0;
+    }
+
+    .booking-list {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .booking-item {
+      padding: 18px 24px;
+      border-bottom: 1px solid var(--border-color);
+      display: flex;
+      gap: 16px;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .booking-item:last-child {
+      border-bottom: none;
+    }
+
+    .booking-main {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .booking-title {
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+
+    .booking-meta {
+      color: var(--text-lighter);
+      font-size: 13px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      background: var(--bg-color);
+      color: var(--text-light);
+    }
+
+    .actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .empty {
+      padding: 40px 24px;
+      color: var(--text-lighter);
+      text-align: center;
+    }
+  </style>
+</head>
+
+<body>
+  <header class="header">
+    <div class="container">
+      <a href="/" class="logo">
+        <span class="logo-icon">🎓</span>
+        <span>SkillShare</span>
+      </a>
+      <nav class="nav">
+        <a href="/">首页</a>
+        <a href="/discover.html">发现</a>
+        <a href="/showcase.html">社区</a>
+      </nav>
+      <div class="user-info"></div>
+    </div>
+  </header>
+
+  <div class="page">
+    <div class="container">
+      <div class="card">
+        <div class="card-header">
+          <h1>我的预约</h1>
+          <button class="btn" onclick="loadBookings()">刷新</button>
+        </div>
+        <div class="booking-list" id="bookingList">
+          加载中...
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/api.js"></script>
+  <script src="js/auth.js"></script>
+  <script>
+    if (!auth.requireLogin()) {
+      // 已跳转到登录页
+    }
+
+    function statusText(status) {
+      switch (Number(status)) {
+        case 1: return '待履约';
+        case 2: return '已核销';
+        case 3: return '已取消';
+        case 4: return '已过期';
+        default: return '未知';
+      }
+    }
+
+    async function loadBookings() {
+      const el = document.getElementById('bookingList');
+      try {
+        el.innerHTML = '加载中...';
+        const list = await api.lessonBooking.my();
+        if (!Array.isArray(list) || list.length === 0) {
+          el.innerHTML = '<div class="empty">暂无预约</div>';
+          return;
+        }
+
+        el.innerHTML = list.map(b => {
+          const st = statusText(b.status);
+          const canCancel = Number(b.status) === 1;
+          return `
+            <div class="booking-item">
+              <div class="booking-main">
+                <div class="booking-title">预约单 #${b.id}</div>
+                <div class="booking-meta">
+                  <span class="badge">${st}</span>
+                  <span>导师ID：${b.talentId ?? '-'}</span>
+                  <span>时段ID：${b.slotId ?? '-'}</span>
+                  <span>核销码：${b.redeemCode ?? '-'}</span>
+                </div>
+              </div>
+              <div class="actions">
+                <button class="btn" onclick="copyCode('${b.redeemCode ?? ''}')">复制核销码</button>
+                <button class="btn btn-danger" ${canCancel ? '' : 'disabled'} onclick="cancelBooking(${b.id})">取消</button>
+              </div>
+            </div>
+          `;
+        }).join('');
+      } catch (e) {
+        console.error(e);
+        el.innerHTML = `<div class="empty">加载失败：${e.message || '未知错误'}</div>`;
+      }
+    }
+
+    async function cancelBooking(id) {
+      if (!confirm('确定取消该预约吗？')) return;
+      try {
+        await api.lessonBooking.cancel(id);
+        alert('已取消');
+        loadBookings();
+      } catch (e) {
+        alert(e.message || '取消失败');
+      }
+    }
+
+    async function copyCode(code) {
+      if (!code) return alert('没有核销码');
+      try {
+        await navigator.clipboard.writeText(code);
+        alert('已复制');
+      } catch (e) {
+        alert('复制失败，请手动复制：' + code);
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', loadBookings);
+  </script>
+</body>
+
+</html>
+

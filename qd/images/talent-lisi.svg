@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#8e54e9"/>
+      <stop offset="100%" stop-color="#4776e6"/>
+    </linearGradient>
+  </defs>
+  <rect width="160" height="160" rx="36" fill="url(#bg)"/>
+  <circle cx="80" cy="58" r="26" fill="#f2cfb4"/>
+  <path d="M34 142c8-24 25-38 46-38s38 14 46 38" fill="#1e2350"/>
+  <path d="M51 57c4-20 16-31 29-31 19 0 32 15 33 34-7-10-20-17-35-17-10 0-19 4-27 14z" fill="#1e2350"/>
+  <rect x="62" y="78" width="36" height="10" rx="5" fill="#ffffff" opacity="0.7"/>
+  <text x="80" y="146" text-anchor="middle" font-family="Arial, sans-serif" font-size="18" fill="#ffffff">LI SI</text>
+</svg>

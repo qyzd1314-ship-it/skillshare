@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>课程评价 - SkillShare</title>
+    <link rel="stylesheet" href="css/common.css">
+    <style>
+        .review-page {
+            padding: 40px 0;
+            background: var(--bg-color);
+            min-height: calc(100vh - 64px);
+        }
+
+        .page-header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .page-header h1 {
+            font-size: 28px;
+            margin-bottom: 8px;
+        }
+
+        .page-header p {
+            color: var(--text-lighter);
+        }
+
+        .review-container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .review-card {
+            background: #fff;
+            border-radius: var(--radius-lg);
+            padding: 40px;
+        }
+
+        /* 课程信息 */
+        .course-summary {
+            display: flex;
+            gap: 24px;
+            padding-bottom: 32px;
+            border-bottom: 1px solid var(--border-color);
+            margin-bottom: 32px;
+        }
+
+        .course-summary img {
+            width: 200px;
+            height: 150px;
+            border-radius: var(--radius);
+            object-fit: cover;
+        }
+
+        .course-info h3 {
+            font-size: 20px;
+            margin-bottom: 12px;
+        }
+
+        .course-info .teacher {
+            color: var(--text-light);
+            font-size: 14px;
+            margin-bottom: 12px;
+        }
+
+        .course-info .order-no {
+            font-size: 14px;
+            color: var(--text-lighter);
+        }
+
+        /* 评分区域 */
+        .rating-section {
+            margin-bottom: 32px;
+        }
+
+        .section-label {
+            font-size: 16px;
+            font-weight: 500;
+            margin-bottom: 16px;
+            display: block;
+        }
+
+        .star-rating {
+            display: flex;
+            gap: 12px;
+            font-size: 40px;
+        }
+
+        .star {
+            cursor: pointer;
+            color: #ddd;
+            transition: color 0.3s;
+        }
+
+        .star:hover,
+        .star.active {
+            color: #ffb800;
+        }
+
+        .rating-text {
+            margin-top: 12px;
+            font-size: 14px;
+            color: var(--text-light);
+        }
+
+        /* 标签选择 */
+        .tag-section {
+            margin-bottom: 32px;
+        }
+
+        .tag-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .tag-item {
+            padding: 10px 20px;
+            background: var(--bg-color);
+            border-radius: 24px;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: 2px solid transparent;
+        }
+
+        .tag-item:hover,
+        .tag-item.selected {
+            background: rgba(255, 107, 107, 0.1);
+            border-color: var(--primary-color);
+            color: var(--primary-color);
+        }
+
+        /* 评价内容 */
+        .content-section {
+            margin-bottom: 32px;
+        }
+
+        .content-input {
+            width: 100%;
+            padding: 16px;
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius);
+            font-size: 14px;
+            resize: vertical;
+            min-height: 150px;
+        }
+
+        .content-input:focus {
+            outline: none;
+            border-color: var(--primary-color);
+        }
+
+        .content-tips {
+            margin-top: 12px;
+            font-size: 14px;
+            color: var(--text-lighter);
+        }
+
+        /* 图片上传 */
+        .image-section {
+            margin-bottom: 32px;
+        }
+
+        .image-upload {
+            display: flex;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+
+        .upload-btn {
+            width: 120px;
+            height: 120px;
+            border: 2px dashed var(--border-color);
+            border-radius: var(--radius);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .upload-btn:hover {
+            border-color: var(--primary-color);
+        }
+
+        .upload-btn .icon {
+            font-size: 32px;
+            margin-bottom: 8px;
+        }
+
+        .upload-btn .text {
+            font-size: 12px;
+            color: var(--text-lighter);
+        }
+
+        .upload-preview {
+            width: 120px;
+            height: 120px;
+            border-radius: var(--radius);
+            object-fit: cover;
+            position: relative;
+        }
+
+        .upload-preview .remove {
+            position: absolute;
+            top: -8px;
+            right: -8px;
+            width: 24px;
+            height: 24px;
+            background: var(--primary-color);
+            color: #fff;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        /* 匿名选项 */
+        .anonymous-option {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 32px;
+            padding: 16px;
+            background: var(--bg-color);
+            border-radius: var(--radius);
+        }
+
+        .anonymous-option input {
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+        }
+
+        .anonymous-option label {
+            font-size: 14px;
+            cursor: pointer;
+        }
+
+        /* 提交按钮 */
+        .submit-section {
+            display: flex;
+            gap: 16px;
+        }
+
+        .submit-section .btn {
+            flex: 1;
+            padding: 16px;
+            font-size: 16px;
+        }
+
+        /* 成功提示 */
+        .success-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+
+        .success-modal.active {
+            display: flex;
+        }
+
+        .success-content {
+            background: #fff;
+            border-radius: var(--radius-lg);
+            padding: 48px;
+            text-align: center;
+            max-width: 400px;
+        }
+
+        .success-icon {
+            font-size: 80px;
+            margin-bottom: 24px;
+        }
+
+        .success-content h3 {
+            font-size: 24px;
+            margin-bottom: 12px;
+        }
+
+        .success-content p {
+            color: var(--text-light);
+            margin-bottom: 24px;
+        }
+    </style>
+</head>
+
+<body>
+    <!-- 头部导航 -->
+    <header class="header">
+        <div class="container">
+            <a href="/" class="logo">
+                <span class="logo-icon">🎓</span>
+                <span>SkillShare</span>
+            </a>
+            <nav class="nav">
+                <a href="/">首页</a>
+                <a href="/discover.html">发现</a>
+                <a href="/showcase.html">社区</a>
+            </nav>
+            <div class="user-info"></div>
+        </div>
+    </header>
+
+    <!-- 评价页面 -->
+    <div class="review-page">
+        <div class="container">
+            <div class="page-header">
+                <h1>课程评价</h1>
+                <p>分享你的学习体验，帮助其他学员</p>
+            </div>
+
+            <div class="review-container">
+                <div class="review-card">
+                    <!-- 课程信息 -->
+                    <div class="course-summary">
+                        <img id="courseCover" src="" alt="课程封面">
+                        <div class="course-info">
+                            <h3 id="courseName">加载中...</h3>
+                            <p class="teacher" id="teacherName">导师：--</p>
+                            <p class="order-no" id="orderNo">订单号：--</p>
+                        </div>
+                    </div>
+
+                    <!-- 评分 -->
+                    <div class="rating-section">
+                        <label class="section-label">课程评分</label>
+                        <div class="star-rating" id="starRating">
+                            <span class="star" data-rating="1">★</span>
+                            <span class="star" data-rating="2">★</span>
+                            <span class="star" data-rating="3">★</span>
+                            <span class="star" data-rating="4">★</span>
+                            <span class="star" data-rating="5">★</span>
+                        </div>
+                        <p class="rating-text" id="ratingText">点击星星进行评分</p>
+                    </div>
+
+                    <!-- 评价标签 -->
+                    <div class="tag-section">
+                        <label class="section-label">评价标签（可多选）</label>
+                        <div class="tag-list" id="tagList">
+                            <span class="tag-item" data-tag="内容丰富">内容丰富</span>
+                            <span class="tag-item" data-tag="讲解清晰">讲解清晰</span>
+                            <span class="tag-item" data-tag="实用性强">实用性强</span>
+                            <span class="tag-item" data-tag="老师专业">老师专业</span>
+                            <span class="tag-item" data-tag="收获很大">收获很大</span>
+                            <span class="tag-item" data-tag="物超所值">物超所值</span>
+                            <span class="tag-item" data-tag="推荐学习">推荐学习</span>
+                            <span class="tag-item" data-tag="有待改进">有待改进</span>
+                        </div>
+                    </div>
+
+                    <!-- 评价内容 -->
+                    <div class="content-section">
+                        <label class="section-label">评价内容</label>
+                        <textarea class="content-input" id="reviewContent" placeholder="分享你的学习心得、收获和建议..."></textarea>
+                        <p class="content-tips">至少输入10个字，优质评价有机会获得积分奖励</p>
+                    </div>
+
+                    <!-- 图片上传 -->
+                    <div class="image-section">
+                        <label class="section-label">添加图片（选填，最多6张）</label>
+                        <div class="image-upload" id="imageUpload">
+                            <div class="upload-btn" onclick="uploadImage()">
+                                <span class="icon">📷</span>
+                                <span class="text">上传图片</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 匿名选项 -->
+                    <div class="anonymous-option">
+                        <input type="checkbox" id="anonymous" checked>
+                        <label for="anonymous">匿名评价</label>
+                    </div>
+
+                    <!-- 提交按钮 -->
+                    <div class="submit-section">
+                        <button class="btn btn-secondary" onclick="history.back()">稍后评价</button>
+                        <button class="btn btn-primary" onclick="submitReview()">提交评价</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 成功提示 -->
+    <div class="success-modal" id="successModal">
+        <div class="success-content">
+            <div class="success-icon">✅</div>
+            <h3>评价提交成功！</h3>
+            <p>感谢您的反馈，您的评价将帮助其他学员</p>
+            <button class="btn btn-primary" onclick="goToOrders()">查看订单</button>
+        </div>
+    </div>
+
+    <script src="js/api.js"></script>
+    <script src="js/auth.js"></script>
+    <script>
+        let orderId = null;
+        let courseId = null;
+        let currentRating = 0;
+        let selectedTags = [];
+        let uploadedImages = [];
+
+        // 检查登录
+        if (!auth.isLoggedIn()) {
+            location.href = '/login.html';
+        }
+
+        // 初始化
+        document.addEventListener('DOMContentLoaded', () => {
+            const params = new URLSearchParams(location.search);
+            orderId = params.get('orderId');
+
+            if (!orderId) {
+                alert('订单ID不能为空');
+                location.href = '/orders.html';
+                return;
+            }
+
+            loadOrderInfo();
+            initStarRating();
+            initTagSelect();
+        });
+
+        // 加载订单信息
+        async function loadOrderInfo() {
+            try {
+                const order = await api.order.getDetail(orderId);
+                courseId = order.courseId;
+
+                document.getElementById('courseCover').src = '/images/default-course.png';
+                document.getElementById('courseName').textContent = order.courseTitle || '课程';
+                document.getElementById('teacherName').textContent = `导师：${order.talentName || '--'}`;
+                document.getElementById('orderNo').textContent = `订单号：${order.orderId || orderId}`;
+            } catch (e) {
+                console.error('加载订单信息失败', e);
+            }
+        }
+
+        // 初始化星级评分
+        function initStarRating() {
+            const stars = document.querySelectorAll('.star');
+            const ratingText = document.getElementById('ratingText');
+            const texts = ['非常差', '差', '一般', '好', '非常好'];
+
+            stars.forEach(star => {
+                star.addEventListener('click', () => {
+                    const rating = parseInt(star.dataset.rating);
+                    currentRating = rating;
+
+                    stars.forEach((s, index) => {
+                        s.classList.toggle('active', index < rating);
+                    });
+
+                    ratingText.textContent = texts[rating - 1];
+                });
+            });
+        }
+
+        // 初始化标签选择
+        function initTagSelect() {
+            const tags = document.querySelectorAll('.tag-item');
+
+            tags.forEach(tag => {
+                tag.addEventListener('click', () => {
+                    const tagName = tag.dataset.tag;
+
+                    if (tag.classList.contains('selected')) {
+                        tag.classList.remove('selected');
+                        selectedTags = selectedTags.filter(t => t !== tagName);
+                    } else {
+                        if (selectedTags.length < 5) {
+                            tag.classList.add('selected');
+                            selectedTags.push(tagName);
+                        } else {
+                            alert('最多选择5个标签');
+                        }
+                    }
+                });
+            });
+        }
+
+        // 上传图片
+        function uploadImage() {
+            if (uploadedImages.length >= 6) {
+                alert('最多上传6张图片');
+                return;
+            }
+
+            // 模拟上传
+            const input = document.createElement('input');
+            input.type = 'file';
+            input.accept = 'image/*';
+            input.onchange = (e) => {
+                const file = e.target.files[0];
+                if (file) {
+                    const url = URL.createObjectURL(file);
+                    uploadedImages.push(url);
+                    renderImages();
+                }
+            };
+            input.click();
+        }
+
+        // 渲染图片
+        function renderImages() {
+            const container = document.getElementById('imageUpload');
+            const uploadBtn = container.querySelector('.upload-btn');
+
+            // 清除已有预览
+            container.querySelectorAll('.upload-preview').forEach(el => el.remove());
+
+            // 添加预览
+            uploadedImages.forEach((url, index) => {
+                const preview = document.createElement('div');
+                preview.className = 'upload-preview';
+                preview.innerHTML = `
+          <img src="${url}" style="width: 100%; height: 100%; object-fit: cover; border-radius: var(--radius);">
+          <span class="remove" onclick="removeImage(${index})">×</span>
+        `;
+                container.insertBefore(preview, uploadBtn);
+            });
+
+            // 控制上传按钮显示
+            uploadBtn.style.display = uploadedImages.length >= 6 ? 'none' : 'flex';
+        }
+
+        // 删除图片
+        function removeImage(index) {
+            uploadedImages.splice(index, 1);
+            renderImages();
+        }
+
+        // 提交评价
+        async function submitReview() {
+            // 验证
+            if (currentRating === 0) {
+                alert('请选择评分');
+                return;
+            }
+
+            const content = document.getElementById('reviewContent').value;
+            if (content.length < 10) {
+                alert('评价内容至少10个字');
+                return;
+            }
+
+            try {
+                await api.review.create({
+                    orderId,
+                    courseId,
+                    rating: currentRating,
+                    tags: selectedTags,
+                    content,
+                    images: uploadedImages,
+                    anonymous: document.getElementById('anonymous').checked
+                });
+
+                // 显示成功
+                document.getElementById('successModal').classList.add('active');
+            } catch (e) {
+                alert(e.message || '提交失败');
+            }
+        }
+
+        // 跳转订单页
+        function goToOrders() {
+            location.href = '/orders.html';
+        }
+    </script>
+</body>
+
+</html>

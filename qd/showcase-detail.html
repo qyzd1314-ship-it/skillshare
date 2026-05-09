@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>学习心得详情 - SkillShare</title>
+  <link rel="stylesheet" href="css/common.css" />
+  <style>
+    .page {
+      padding: 40px 0;
+    }
+
+    .card {
+      background: #fff;
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      margin-bottom: 18px;
+    }
+
+    .card-header {
+      padding: 20px 24px;
+      border-bottom: 1px solid var(--border-color);
+      display: flex;
+      gap: 16px;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .title {
+      font-size: 20px;
+      font-weight: 700;
+      margin: 0;
+    }
+
+    .meta {
+      color: var(--text-lighter);
+      font-size: 13px;
+      margin-top: 6px;
+    }
+
+    .content {
+      padding: 20px 24px;
+      line-height: 1.9;
+      color: var(--text-light);
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .images {
+      padding: 0 24px 20px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .images img {
+      width: 100%;
+      height: 120px;
+      object-fit: cover;
+      border-radius: var(--radius);
+      background: var(--bg-color);
+      cursor: pointer;
+    }
+
+    .actions {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      justify-content: flex-end;
+    }
+
+    .comment-box {
+      padding: 16px 24px;
+      border-top: 1px solid var(--border-color);
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+    }
+
+    .comment-box textarea {
+      flex: 1;
+      min-height: 44px;
+      max-height: 160px;
+      resize: vertical;
+      padding: 10px 12px;
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius);
+      outline: none;
+    }
+
+    .comment-list {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .comment-item {
+      padding: 16px 24px;
+      border-top: 1px solid var(--border-color);
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+    }
+
+    .avatar {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      object-fit: cover;
+      background: var(--bg-color);
+      flex: none;
+    }
+
+    .comment-main {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .comment-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .comment-name {
+      font-weight: 600;
+      font-size: 14px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .comment-time {
+      color: var(--text-lighter);
+      font-size: 12px;
+      flex: none;
+    }
+
+    .comment-content {
+      margin-top: 6px;
+      color: var(--text-light);
+      line-height: 1.7;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .empty {
+      padding: 40px 24px;
+      text-align: center;
+      color: var(--text-lighter);
+    }
+  </style>
+</head>
+
+<body>
+  <header class="header">
+    <div class="container">
+      <a href="/" class="logo">
+        <span class="logo-icon">🎓</span>
+        <span>SkillShare</span>
+      </a>
+      <nav class="nav">
+        <a href="/">首页</a>
+        <a href="/discover.html">发现</a>
+        <a href="/showcase.html" class="active">社区</a>
+      </nav>
+      <div class="user-info"></div>
+    </div>
+  </header>
+
+  <div class="page">
+    <div class="container">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h1 class="title" id="title">加载中...</h1>
+            <div class="meta" id="meta"></div>
+          </div>
+          <div class="actions">
+            <button class="btn" onclick="toggleLike()" id="likeBtn">👍 点赞</button>
+            <button class="btn" onclick="location.href='/showcase.html'">返回</button>
+          </div>
+        </div>
+        <div class="content" id="content"></div>
+        <div class="images" id="images"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="title" style="font-size:18px">评论</div>
+            <div class="meta">共 <span id="commentTotal">0</span> 条</div>
+          </div>
+          <div class="actions">
+            <button class="btn" onclick="loadComments()">刷新</button>
+          </div>
+        </div>
+        <div class="comment-box">
+          <textarea id="commentInput" placeholder="写下你的评论（需要登录）"></textarea>
+          <button class="btn btn-primary" onclick="submitComment()">发送</button>
+        </div>
+        <div class="comment-list" id="commentList">
+          加载中...
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/api.js"></script>
+  <script src="js/auth.js"></script>
+  <script>
+    const params = new URLSearchParams(location.search);
+    const showcaseId = params.get('id');
+    let showcase = null;
+
+    function imgUrl(p) {
+      if (!p) return '';
+      const s = String(p).trim();
+      if (/^https?:\/\//i.test(s)) return s;
+      const normalized = s.replace(/\\/g, '/').replace(/^\/+/, '');
+      // 后端 upload 返回 blogs/...，图片通过 Nginx 的 /imgs/ 映射访问
+      if (normalized.startsWith('blogs/')) return `/imgs/${normalized}`;
+      // 兼容已有的全路径或相对路径
+      return normalized.startsWith('imgs/') ? `/${normalized}` : `/${normalized}`;
+    }
+
+    function fmtTime(t) {
+      if (!t) return '';
+      const d = new Date(t);
+      if (Number.isNaN(d.getTime())) return String(t);
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+    }
+
+    async function loadDetail() {
+      if (!showcaseId) {
+        alert('缺少 id');
+        location.href = '/showcase.html';
+        return;
+      }
+      try {
+        showcase = await api.showcase.getById(showcaseId);
+        document.title = (showcase.title || '学习心得详情') + ' - SkillShare';
+        document.getElementById('title').textContent = showcase.title || '学习心得';
+        document.getElementById('meta').textContent = `${showcase.name || '匿名用户'} · ${fmtTime(showcase.createTime)}`;
+        document.getElementById('content').textContent = showcase.content || '';
+        document.getElementById('likeBtn').textContent = showcase.isLike ? '👍 已点赞' : '👍 点赞';
+
+        const imgs = (showcase.images || '').split(',').map(s => s.trim()).filter(Boolean);
+        const box = document.getElementById('images');
+        if (!imgs.length) {
+          box.innerHTML = '';
+        } else {
+          box.innerHTML = imgs.map(p => `<img src="${imgUrl(p)}" alt="图片" onclick="window.open('${imgUrl(p)}')">`).join('');
+        }
+      } catch (e) {
+        alert(e.message || '加载失败');
+      }
+    }
+
+    async function loadComments() {
+      const el = document.getElementById('commentList');
+      try {
+        el.innerHTML = '加载中...';
+        const data = await api.showcaseComments.ofShowcase(showcaseId, 1);
+        document.getElementById('commentTotal').textContent = data.total || (data.records || []).length || 0;
+        const list = data.records || [];
+        if (!list.length) {
+          el.innerHTML = '<div class="empty">暂无评论</div>';
+          return;
+        }
+        el.innerHTML = list.map(c => `
+          <div class="comment-item">
+            <img class="avatar" src="${c.icon || '/images/default-avatar.png'}" alt="头像">
+            <div class="comment-main">
+              <div class="comment-head">
+                <div class="comment-name">${c.name || ('用户' + (c.userId || ''))}</div>
+                <div class="comment-time">${fmtTime(c.createTime)}</div>
+              </div>
+              <div class="comment-content">${c.content || ''}</div>
+            </div>
+          </div>
+        `).join('');
+      } catch (e) {
+        el.innerHTML = `<div class="empty">加载失败：${e.message || '未知错误'}</div>`;
+      }
+    }
+
+    async function submitComment() {
+      if (!auth.isLoggedIn()) {
+        location.href = '/login.html';
+        return;
+      }
+      const input = document.getElementById('commentInput');
+      const content = (input.value || '').trim();
+      if (!content) return alert('请输入评论内容');
+      try {
+        await api.showcaseComments.add({ showcaseId: Number(showcaseId), content });
+        input.value = '';
+        loadComments();
+      } catch (e) {
+        alert(e.message || '发送失败');
+      }
+    }
+
+    async function toggleLike() {
+      if (!auth.isLoggedIn()) {
+        location.href = '/login.html';
+        return;
+      }
+      try {
+        await api.showcase.like(showcaseId);
+        await loadDetail();
+      } catch (e) {
+        alert(e.message || '操作失败');
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      await loadDetail();
+      await loadComments();
+    });
+  </script>
+</body>
+
+</html>
+

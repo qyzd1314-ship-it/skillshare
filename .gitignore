@@ -1,0 +1,14 @@
+.idea/
+.vscode/
+
+backend/.idea/
+backend/.vscode/
+backend/target/
+backend/logs/
+
+*.log
+hs_err_pid*.log
+replay_pid*.log
+
+.DS_Store
+Thumbs.db

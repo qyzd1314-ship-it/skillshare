@@ -1,0 +1,897 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SkillShare - 发现技能，分享知识</title>
+    <link rel="stylesheet" href="css/common.css">
+    <style>
+        /* 首页特有样式 */
+        .hero-section {
+            background: linear-gradient(135deg, #ff6b6b 0%, #ff8e8e 100%);
+            padding: 80px 0;
+            color: #fff;
+            text-align: center;
+        }
+
+        .hero-title {
+            font-size: 48px;
+            font-weight: bold;
+            margin-bottom: 20px;
+        }
+
+        .hero-subtitle {
+            font-size: 20px;
+            opacity: 0.9;
+            margin-bottom: 40px;
+        }
+
+        .search-box {
+            max-width: 600px;
+            margin: 0 auto;
+            display: flex;
+            background: #fff;
+            border-radius: 50px;
+            overflow: hidden;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+        }
+
+        .search-box input {
+            flex: 1;
+            padding: 20px 30px;
+            border: none;
+            font-size: 16px;
+            outline: none;
+        }
+
+        .search-box button {
+            padding: 0 40px;
+            background: #333;
+            color: #fff;
+            border: none;
+            font-size: 16px;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        .search-box button:hover {
+            background: #555;
+        }
+
+        /* 分类导航 */
+        .category-section {
+            padding: 40px 0;
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+
+        .section-title {
+            font-size: 28px;
+            font-weight: bold;
+        }
+
+        .view-more {
+            color: var(--primary-color);
+            text-decoration: none;
+            font-size: 14px;
+        }
+
+        .category-grid {
+            display: grid;
+            grid-template-columns: repeat(8, 1fr);
+            gap: 20px;
+        }
+
+        .category-item {
+            text-align: center;
+            padding: 20px;
+            background: #fff;
+            border-radius: var(--radius-lg);
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .category-item:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-hover);
+        }
+
+        .category-icon {
+            width: 56px;
+            height: 56px;
+            border-radius: 14px;
+            background: rgba(255, 107, 107, 0.08);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 12px;
+            overflow: hidden;
+        }
+
+        .category-icon img {
+            width: 40px;
+            height: 40px;
+            object-fit: contain;
+            display: block;
+        }
+
+        .category-icon .emoji-fallback {
+            display: none;
+            font-size: 36px;
+        }
+
+        .category-name {
+            font-size: 14px;
+            color: var(--text-light);
+        }
+
+        /* 限时秒杀 */
+        .flash-section {
+            padding: 40px 0;
+            background: linear-gradient(135deg, #fff5f5 0%, #fff 100%);
+        }
+
+        .countdown {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            margin-left: 20px;
+            padding: 8px 16px;
+            background: var(--primary-color);
+            color: #fff;
+            border-radius: 20px;
+            font-size: 14px;
+        }
+
+        .flash-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 24px;
+        }
+
+        .flash-card {
+            background: #fff;
+            border-radius: var(--radius-lg);
+            overflow: hidden;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .flash-card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-hover);
+        }
+
+        .flash-card .cover {
+            width: 100%;
+            height: 180px;
+            object-fit: cover;
+        }
+
+        .flash-card .info {
+            padding: 20px;
+        }
+
+        .flash-card .name {
+            font-size: 16px;
+            font-weight: 500;
+            margin-bottom: 12px;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .flash-card .price-row {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .flash-card .price {
+            color: var(--primary-color);
+            font-size: 24px;
+            font-weight: bold;
+        }
+
+        .flash-card .original {
+            color: var(--text-lighter);
+            text-decoration: line-through;
+            font-size: 14px;
+        }
+
+        .flash-card .progress {
+            margin-top: 12px;
+            height: 6px;
+            background: var(--bg-color);
+            border-radius: 3px;
+            overflow: hidden;
+        }
+
+        .flash-card .progress-bar {
+            height: 100%;
+            background: var(--primary-color);
+            border-radius: 3px;
+        }
+
+        .flash-card .status-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 10px;
+        }
+
+        .flash-card .status-badge {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 6px 12px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .flash-card .status-badge.upcoming {
+            background: rgba(80, 140, 255, 0.12);
+            color: #3d74e7;
+        }
+
+        .flash-card .status-badge.ongoing {
+            background: rgba(255, 107, 107, 0.12);
+            color: var(--primary-color);
+        }
+
+        .flash-card .status-badge.ended {
+            background: rgba(140, 140, 140, 0.16);
+            color: #666;
+        }
+
+        .flash-card .stock-text,
+        .flash-card .time-text,
+        .flash-card .progress-text {
+            color: var(--text-light);
+            font-size: 13px;
+        }
+
+        .flash-card .time-text {
+            margin-top: 10px;
+        }
+
+        .flash-card .progress-text {
+            margin-top: 8px;
+        }
+
+        /* 推荐课程 */
+        .course-section {
+            padding: 40px 0;
+        }
+
+        .course-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 24px;
+        }
+
+        .course-card {
+            background: #fff;
+            border-radius: var(--radius-lg);
+            overflow: hidden;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .course-card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-hover);
+        }
+
+        .course-card .cover {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+        }
+
+        .course-card .info {
+            padding: 20px;
+        }
+
+        .course-card .name {
+            font-size: 16px;
+            font-weight: 500;
+            margin-bottom: 12px;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .course-card .meta {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 12px;
+        }
+
+        .course-card .rating {
+            color: #ffb800;
+            font-size: 14px;
+        }
+
+        .course-card .sales {
+            color: var(--text-lighter);
+            font-size: 14px;
+        }
+
+        .course-card .teacher {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+
+        .course-card .avatar {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+        }
+
+        .course-card .teacher-name {
+            font-size: 14px;
+            color: var(--text-light);
+        }
+
+        .course-card .price {
+            color: var(--primary-color);
+            font-size: 20px;
+            font-weight: bold;
+        }
+
+        /* 学习心得 */
+        .showcase-section {
+            padding: 40px 0;
+            background: var(--bg-color);
+        }
+
+        .showcase-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 24px;
+        }
+
+        .showcase-card {
+            background: #fff;
+            border-radius: var(--radius-lg);
+            padding: 24px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .showcase-card:hover {
+            box-shadow: var(--shadow-hover);
+        }
+
+        .showcase-card .author {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        .showcase-card .avatar {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+        }
+
+        .showcase-card .info {
+            flex: 1;
+        }
+
+        .showcase-card .name {
+            font-size: 16px;
+            font-weight: 500;
+        }
+
+        .showcase-card .time {
+            font-size: 12px;
+            color: var(--text-lighter);
+        }
+
+        .showcase-card .content {
+            font-size: 14px;
+            color: var(--text-light);
+            line-height: 1.8;
+            display: -webkit-box;
+            -webkit-line-clamp: 3;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+            margin-bottom: 16px;
+        }
+
+        .showcase-card .images {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+            margin-bottom: 16px;
+        }
+
+        .showcase-card .images img {
+            width: 100%;
+            height: 80px;
+            object-fit: cover;
+            border-radius: var(--radius);
+        }
+
+        .showcase-card .stats {
+            display: flex;
+            gap: 20px;
+            color: var(--text-lighter);
+            font-size: 14px;
+        }
+
+        /* 响应式 */
+        @media (max-width: 1200px) {
+            .category-grid {
+                grid-template-columns: repeat(4, 1fr);
+            }
+
+            .flash-grid,
+            .course-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .hero-title {
+                font-size: 32px;
+            }
+
+            .category-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .flash-grid,
+            .course-grid,
+            .showcase-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <!-- 头部导航 -->
+    <header class="header">
+        <div class="container">
+            <a href="/" class="logo">
+                <span class="logo-icon">🎓</span>
+                <span>SkillShare</span>
+            </a>
+            <nav class="nav">
+                <a href="/" class="active">首页</a>
+                <a href="/discover.html">发现</a>
+                <a href="/showcase.html">社区</a>
+            </nav>
+            <div class="user-info">
+                <!-- 动态加载 -->
+            </div>
+        </div>
+    </header>
+
+    <!-- Hero区域 -->
+    <section class="hero-section">
+        <div class="container">
+            <h1 class="hero-title">发现技能，分享知识</h1>
+            <p class="hero-subtitle">连接万千导师，开启你的学习之旅</p>
+            <div class="search-box">
+                <input type="text" id="searchInput" placeholder="搜索课程、导师、技能...">
+                <button onclick="search()">搜索</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- 技能分类 -->
+    <section class="category-section">
+        <div class="container">
+            <div class="section-header">
+                <h2 class="section-title">技能分类</h2>
+                <a href="/discover.html" class="view-more">查看全部 ></a>
+            </div>
+            <div class="category-grid" id="categoryGrid">
+                <!-- 动态加载 -->
+            </div>
+        </div>
+    </section>
+
+    <!-- 限时秒杀 -->
+    <section class="flash-section">
+        <div class="container">
+            <div class="section-header">
+                <h2 class="section-title">
+                    ⚡ 限时秒杀
+                    <span class="countdown" id="countdown">距结束 02:15:30</span>
+                </h2>
+                <a href="/discover.html?type=flash" class="view-more">查看全部 ></a>
+            </div>
+            <div class="flash-grid" id="flashGrid">
+                <!-- 动态加载 -->
+            </div>
+        </div>
+    </section>
+
+    <!-- 推荐课程 -->
+    <section class="course-section">
+        <div class="container">
+            <div class="section-header">
+                <h2 class="section-title">🔥 热门课程</h2>
+                <a href="/discover.html" class="view-more">查看全部 ></a>
+            </div>
+            <div class="course-grid" id="courseGrid">
+                <!-- 动态加载 -->
+            </div>
+        </div>
+    </section>
+
+    <!-- 学习心得 -->
+    <section class="showcase-section">
+        <div class="container">
+            <div class="section-header">
+                <h2 class="section-title">💡 学习心得</h2>
+                <a href="/showcase.html" class="view-more">查看全部 ></a>
+            </div>
+            <div class="showcase-grid" id="showcaseGrid">
+                <!-- 动态加载 -->
+            </div>
+        </div>
+    </section>
+
+    <!-- 页脚 -->
+    <footer class="footer">
+        <div class="container">
+            <p>© 2024 SkillShare - 技能共享平台</p>
+        </div>
+    </footer>
+
+    <script src="js/api.js"></script>
+    <script src="js/auth.js"></script>
+    <script>
+        // 分类数据（优先从后端加载，失败则使用兜底）
+        const fallbackCategories = [
+            { id: 1, name: '编程开发', icon: '💻' },
+            { id: 2, name: 'UI设计', icon: '🎨' },
+            { id: 3, name: '数据分析', icon: '📊' },
+            { id: 4, name: '写作翻译', icon: '✍️' },
+            { id: 5, name: '音乐乐器', icon: '🎵' },
+            { id: 6, name: '摄影摄像', icon: '📷' },
+            { id: 7, name: '运动健身', icon: '💪' },
+            { id: 8, name: '烹饪美食', icon: '🍳' }
+        ];
+        const talentAvatarCache = {};
+        let flashCountdownTimer = null;
+        let flashCountdownTarget = null;
+        let flashCountdownLabel = '距离结束';
+
+        // 初始化页面
+        document.addEventListener('DOMContentLoaded', () => {
+            loadCategories();
+            loadFlashCourses();
+            loadHotCourses();
+            loadShowcases();
+        });
+
+        function renderCategoryIcon(icon, name) {
+            const value = (icon || '').toString().trim();
+            const lower = value.toLowerCase();
+            const file = value.split('/').pop() || '';
+            const key = file.replace(/\.(png|jpg|jpeg|gif|svg)$/i, '');
+            const emojiMap = {
+                code: '💻',
+                career: '🧭',
+                language: '🌍',
+                design: '🎨',
+                art: '🎵',
+                sport: '💪',
+                life: '🍳',
+                exam: '📝',
+                finance: '💰',
+                psychology: '🧠'
+            };
+            const emoji = emojiMap[key] || '📌';
+
+            // icon 是图片路径：优先尝试加载图片，失败则显示 emoji
+            if (lower.startsWith('/') && /\.(png|jpg|jpeg|gif|svg)$/.test(lower)) {
+                const safeAlt = (name || 'icon').toString().replace(/\"/g, '');
+                return `
+          <img src="${value}" alt="${safeAlt}" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+          <span class="emoji-fallback">${emoji}</span>
+        `;
+            }
+
+            // icon 是 emoji/短文本
+            return `<span class="emoji-fallback" style="display:block">${value || emoji}</span>`;
+        }
+
+        function getTalentAvatarFromImages(images) {
+            if (!images) return '';
+            if (Array.isArray(images)) {
+                return images.find(Boolean) || '';
+            }
+            return String(images).split(',').map(item => item.trim()).find(Boolean) || '';
+        }
+
+        async function enrichCoursesWithTalentAvatar(courses) {
+            const list = Array.isArray(courses) ? courses : [];
+            const talentIds = [...new Set(list.map(course => course.talentId).filter(Boolean))];
+
+            await Promise.all(talentIds.map(async talentId => {
+                if (talentAvatarCache[talentId] !== undefined) return;
+                try {
+                    const talent = await api.talent.getById(talentId);
+                    talentAvatarCache[talentId] = getTalentAvatarFromImages(talent?.images);
+                } catch (e) {
+                    talentAvatarCache[talentId] = '';
+                }
+            }));
+
+            return list.map(course => ({
+                ...course,
+                talentAvatar: course.talentAvatar || talentAvatarCache[course.talentId] || ''
+            }));
+        }
+
+        function toDate(value) {
+            if (!value) return null;
+            const date = new Date(String(value).replace(' ', 'T'));
+            return Number.isNaN(date.getTime()) ? null : date;
+        }
+
+        function formatDuration(ms) {
+            const totalSeconds = Math.max(0, Math.floor(ms / 1000));
+            const days = Math.floor(totalSeconds / 86400);
+            const hours = Math.floor((totalSeconds % 86400) / 3600);
+            const minutes = Math.floor((totalSeconds % 3600) / 60);
+            const seconds = totalSeconds % 60;
+            if (days > 0) {
+                return `${days}天 ${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+            }
+            return `${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+        }
+
+        function formatFlashTimeRange(beginTime, endTime) {
+            const begin = toDate(beginTime);
+            const end = toDate(endTime);
+            if (!begin || !end) return '活动时间待更新';
+            const pad = (n) => String(n).padStart(2, '0');
+            return `${pad(begin.getMonth() + 1)}-${pad(begin.getDate())} ${pad(begin.getHours())}:${pad(begin.getMinutes())} - ${pad(end.getMonth() + 1)}-${pad(end.getDate())} ${pad(end.getHours())}:${pad(end.getMinutes())}`;
+        }
+
+        function getFlashStatusMeta(course) {
+            const now = new Date();
+            const begin = toDate(course.beginTime);
+            const end = toDate(course.endTime);
+            if (begin && begin > now) {
+                return { key: 'upcoming', label: '即将开抢', countdownLabel: '距离开始', target: begin };
+            }
+            if (end && end < now) {
+                return { key: 'ended', label: '已结束', countdownLabel: '活动已结束', target: null };
+            }
+            return { key: 'ongoing', label: '抢购中', countdownLabel: '距离结束', target: end };
+        }
+
+        function updateFlashSectionCountdown() {
+            const countdownEl = document.getElementById('countdown');
+            if (!countdownEl) return;
+            if (!flashCountdownTarget) {
+                countdownEl.textContent = flashCountdownLabel;
+                return;
+            }
+            const diff = flashCountdownTarget.getTime() - Date.now();
+            if (diff <= 0) {
+                countdownEl.textContent = '活动状态已更新';
+                if (flashCountdownTimer) {
+                    clearInterval(flashCountdownTimer);
+                    flashCountdownTimer = null;
+                }
+                return;
+            }
+            countdownEl.textContent = `${flashCountdownLabel} ${formatDuration(diff)}`;
+        }
+
+        function bindFlashSectionCountdown(metaList) {
+            const activeMeta = metaList.find(item => item.target) || null;
+            flashCountdownTarget = activeMeta ? activeMeta.target : null;
+            flashCountdownLabel = activeMeta ? activeMeta.countdownLabel : '当前暂无进行中的活动';
+            updateFlashSectionCountdown();
+            if (flashCountdownTimer) clearInterval(flashCountdownTimer);
+            if (flashCountdownTarget) {
+                flashCountdownTimer = setInterval(updateFlashSectionCountdown, 1000);
+            }
+        }
+
+        function renderCategories(categories) {
+            const grid = document.getElementById('categoryGrid');
+            grid.innerHTML = (categories || []).map(cat => `
+        <div class="category-item" onclick="goToCategory(${cat.id})">
+          <div class="category-icon">${renderCategoryIcon(cat.icon, cat.name)}</div>
+          <div class="category-name">${cat.name}</div>
+        </div>
+      `).join('');
+        }
+
+        async function loadCategories() {
+            try {
+                const list = await api.skillCategory.list();
+                renderCategories(Array.isArray(list) && list.length ? list : fallbackCategories);
+            } catch (e) {
+                console.error('加载分类失败', e);
+                renderCategories(fallbackCategories);
+            }
+        }
+
+        // 加载秒杀课程
+        async function loadFlashCourses() {
+            try {
+                const data = await api.course.getFlashList({ current: 1, pageSize: 4 });
+                const grid = document.getElementById('flashGrid');
+                const records = data.records || [];
+                if (!records.length) {
+                    document.getElementById('countdown').textContent = '当前暂无秒杀活动';
+                    grid.innerHTML = `
+          <div class="showcase-card" style="grid-column:1 / -1; cursor:default;">
+            <div class="content" style="padding:32px; color:var(--text-light);">当前还没有可参加的限时特惠活动，稍后再来看看。</div>
+          </div>
+        `;
+                    return;
+                }
+
+                const countdownMeta = [];
+                grid.innerHTML = records.map(course => {
+                    const price = Number(course.price || 0) / 100;
+                    const original = Number(course.originalPrice || 0) / 100;
+                    const dbStock = Number(course.dbStock || 0);
+                    const remain = Number(course.remainStock ?? course.dbStock ?? 0);
+                    const soldPercent = dbStock > 0 ? Math.max(0, Math.min(100, Math.round((1 - remain / dbStock) * 100))) : 0;
+                    const meta = getFlashStatusMeta(course);
+                    countdownMeta.push(meta);
+                    return `
+          <div class="flash-card" onclick="goToCourse(${course.courseId})">
+            <img src="/images/default-course.png" class="cover" alt="${course.title}">
+            <div class="info">
+              <div class="status-row">
+                <span class="status-badge ${meta.key}">${meta.label}</span>
+                <span class="stock-text">剩余 ${remain}/${dbStock || remain}</span>
+              </div>
+              <div class="name">${course.title}</div>
+              <div class="price-row">
+                <span class="price">¥${price.toFixed(2)}</span>
+                <span class="original">¥${original.toFixed(2)}</span>
+              </div>
+              <div class="progress">
+                <div class="progress-bar" style="width: ${soldPercent}%"></div>
+              </div>
+              <div class="progress-text">已抢 ${soldPercent}%${remain <= 0 ? ' · 库存已抢光' : ''}</div>
+              <div class="time-text">${formatFlashTimeRange(course.beginTime, course.endTime)}</div>
+            </div>
+          </div>
+        `;
+                }).join('');
+                bindFlashSectionCountdown(countdownMeta);
+            } catch (e) {
+                console.error('加载秒杀课程失败', e);
+            }
+        }
+
+        // 加载热门课程
+        async function loadHotCourses() {
+            try {
+                const data = await api.course.search({ current: 1, pageSize: 8 });
+                const grid = document.getElementById('courseGrid');
+                const courses = await enrichCoursesWithTalentAvatar(data.records || []);
+                grid.innerHTML = courses.map(course => {
+                    const price = Number(course.price || 0) / 100;
+                    return `
+          <div class="course-card" onclick="goToCourse(${course.courseId})">
+            <img src="/images/default-course.png" class="cover" alt="${course.title}">
+            <div class="info">
+              <div class="teacher">
+                <img src="${course.talentAvatar || '/images/default-avatar.png'}" class="avatar" alt="${course.talentName || '导师'}" onerror="this.onerror=null;this.src='/images/default-avatar.png';">
+                <span class="teacher-name">${course.talentName || '导师'}</span>
+              </div>
+              <div class="price">¥${price.toFixed(2)}</div>
+            </div>
+          </div>
+        `;
+                }).join('');
+            } catch (e) {
+                console.error('加载热门课程失败', e);
+            }
+        }
+
+        // 加载学习心得
+        async function loadShowcases() {
+            try {
+                const data = await api.showcase.getHot({ current: 1, pageSize: 3 });
+                const grid = document.getElementById('showcaseGrid');
+                const records = Array.isArray(data) ? data : (data.records || []);
+                grid.innerHTML = records.map(showcase => `
+          <div class="showcase-card" onclick="goToShowcase(${showcase.id})">
+            <div class="author">
+              <img src="${showcase.icon || '/images/default-avatar.png'}" class="avatar">
+              <div class="info">
+                <div class="name">${showcase.name || '匿名用户'}</div>
+                <div class="time">${formatTime(showcase.createTime)}</div>
+              </div>
+            </div>
+            <div class="content">${showcase.content}</div>
+            <div class="stats">
+              <span>👍 ${showcase.liked || 0}</span>
+              <span>💬 ${showcase.comments || 0}</span>
+            </div>
+          </div>
+        `).join('');
+            } catch (e) {
+                console.error('加载学习心得失败', e);
+            }
+        }
+
+        // 倒计时
+        function startCountdown() {
+            let hours = 2, minutes = 15, seconds = 30;
+            setInterval(() => {
+                seconds--;
+                if (seconds < 0) {
+                    seconds = 59;
+                    minutes--;
+                }
+                if (minutes < 0) {
+                    minutes = 59;
+                    hours--;
+                }
+                if (hours < 0) hours = 23;
+
+                const timeStr = `距结束 ${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+                document.getElementById('countdown').textContent = timeStr;
+            }, 1000);
+        }
+
+        // 搜索
+        function search() {
+            const keyword = document.getElementById('searchInput').value;
+            if (keyword) {
+                location.href = `/discover.html?keyword=${encodeURIComponent(keyword)}`;
+            }
+        }
+
+        // 跳转分类
+        function goToCategory(id) {
+            location.href = `/discover.html?typeId=${id}`;
+        }
+
+        // 跳转课程详情
+        function goToCourse(id) {
+            const back = encodeURIComponent(location.pathname + location.search);
+            location.href = `/course-detail.html?id=${id}&from=${back}`;
+        }
+
+        // 跳转学习心得
+        function goToShowcase(id) {
+            location.href = `/showcase-detail.html?id=${id}`;
+        }
+
+        // 格式化时间
+        function formatTime(time) {
+            if (!time) return '';
+            const date = new Date(time);
+            return `${date.getMonth() + 1}月${date.getDate()}日`;
+        }
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>账号设置 - SkillShare</title>
+    <link rel="stylesheet" href="css/common.css">
+    <style>
+        .settings-page {
+            padding: 40px 0 56px;
+        }
+
+        .settings-layout {
+            display: grid;
+            grid-template-columns: 320px 1fr;
+            gap: 24px;
+        }
+
+        .panel {
+            background: #fff;
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow);
+            padding: 28px;
+        }
+
+        .profile-card {
+            text-align: center;
+            position: sticky;
+            top: 108px;
+        }
+
+        .profile-card .avatar-preview {
+            width: 132px;
+            height: 132px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 6px solid rgba(255, 107, 107, 0.14);
+            margin: 0 auto 18px;
+            background: var(--bg-color);
+        }
+
+        .profile-card h1 {
+            font-size: 28px;
+            margin-bottom: 8px;
+        }
+
+        .profile-card p {
+            color: var(--text-light);
+            line-height: 1.7;
+            font-size: 14px;
+        }
+
+        .profile-chip {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            margin-top: 16px;
+            padding: 8px 16px;
+            border-radius: 999px;
+            background: rgba(255, 107, 107, 0.1);
+            color: var(--primary-color);
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .form-panel h2 {
+            font-size: 28px;
+            margin-bottom: 8px;
+        }
+
+        .form-panel .subtitle {
+            color: var(--text-light);
+            margin-bottom: 24px;
+            line-height: 1.7;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 18px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .form-group.full {
+            grid-column: 1 / -1;
+        }
+
+        .form-group label {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-color);
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 14px 16px;
+            outline: none;
+            font-size: 15px;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+            background: #fff;
+        }
+
+        .form-group textarea {
+            min-height: 120px;
+            resize: vertical;
+            line-height: 1.7;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 4px rgba(255, 107, 107, 0.08);
+        }
+
+        .readonly {
+            background: var(--bg-color) !important;
+            color: var(--text-light);
+        }
+
+        .avatar-grid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 14px;
+        }
+
+        .avatar-option {
+            border: 1px solid var(--border-color);
+            border-radius: 18px;
+            padding: 12px;
+            text-align: center;
+            cursor: pointer;
+            transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .avatar-option:hover {
+            transform: translateY(-2px);
+            border-color: var(--primary-color);
+        }
+
+        .avatar-option.active {
+            border-color: var(--primary-color);
+            box-shadow: 0 12px 24px rgba(255, 107, 107, 0.12);
+            background: rgba(255, 107, 107, 0.05);
+        }
+
+        .avatar-option img {
+            width: 72px;
+            height: 72px;
+            border-radius: 50%;
+            object-fit: cover;
+            margin-bottom: 8px;
+            background: var(--bg-color);
+        }
+
+        .avatar-option span {
+            display: block;
+            color: var(--text-light);
+            font-size: 12px;
+        }
+
+        .custom-avatar {
+            margin-top: 14px;
+        }
+
+        .helper {
+            color: var(--text-lighter);
+            font-size: 13px;
+            line-height: 1.7;
+        }
+
+        .form-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 12px;
+            margin-top: 26px;
+        }
+
+        .page-notice {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            min-width: 280px;
+            max-width: min(440px, calc(100vw - 32px));
+            background: rgba(34, 34, 34, 0.94);
+            color: #fff;
+            padding: 18px 22px;
+            border-radius: 22px;
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.22);
+            z-index: 1100;
+            text-align: center;
+            display: none;
+            line-height: 1.7;
+        }
+
+        @media (max-width: 992px) {
+            .settings-layout {
+                grid-template-columns: 1fr;
+            }
+
+            .profile-card {
+                position: static;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .form-grid,
+            .avatar-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .form-actions {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <header class="header">
+        <div class="container">
+            <a href="/" class="logo">
+                <span class="logo-icon">🎓</span>
+                <span>SkillShare</span>
+            </a>
+            <nav class="nav">
+                <a href="/">首页</a>
+                <a href="/discover.html">发现</a>
+                <a href="/showcase.html">社区</a>
+            </nav>
+            <div class="user-info"></div>
+        </div>
+    </header>
+
+    <div class="settings-page">
+        <div class="container">
+            <div class="settings-layout">
+                <aside class="panel profile-card">
+                    <img id="avatarPreview" class="avatar-preview" src="/images/default-avatar.png" alt="头像预览">
+                    <h1 id="previewName">未设置昵称</h1>
+                    <p id="previewBio">在这里完善头像、昵称和个人简介，让个人主页和社区里的展示更像你自己。</p>
+                    <div class="profile-chip" id="previewLevel">基础资料</div>
+                </aside>
+
+                <section class="panel form-panel">
+                    <h2>账号设置</h2>
+                    <div class="subtitle">这里可以修改你在当前浏览器里的头像、昵称和基础资料，保存后个人中心、头部头像和发布内容展示会同步更新。</div>
+
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="nickName">昵称</label>
+                            <input id="nickName" type="text" maxlength="20" placeholder="请输入昵称">
+                        </div>
+                        <div class="form-group">
+                            <label for="phone">手机号</label>
+                            <input id="phone" class="readonly" type="text" readonly>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="gender">性别</label>
+                            <select id="gender">
+                                <option value="">未设置</option>
+                                <option value="男">男</option>
+                                <option value="女">女</option>
+                                <option value="保密">保密</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="city">所在城市</label>
+                            <input id="city" type="text" maxlength="20" placeholder="例如：上海">
+                        </div>
+
+                        <div class="form-group full">
+                            <label>头像</label>
+                            <div class="avatar-grid" id="avatarGrid"></div>
+                            <div class="custom-avatar">
+                                <input id="customAvatar" type="text" placeholder="也可以输入自定义头像路径，例如 /images/default-avatar.png">
+                            </div>
+                            <div class="helper">推荐直接选择上面的预设头像。如果后面接入后端上传接口，也可以把这里改成真正的上传头像。</div>
+                        </div>
+
+                        <div class="form-group full">
+                            <label for="bio">个人简介</label>
+                            <textarea id="bio" maxlength="120" placeholder="简单介绍一下你正在学什么、想达成什么目标。"></textarea>
+                        </div>
+                    </div>
+
+                    <div class="form-actions">
+                        <button class="btn btn-outline" type="button" onclick="resetProfileForm()">恢复当前资料</button>
+                        <button class="btn btn-primary" type="button" onclick="saveProfile()">保存修改</button>
+                    </div>
+                </section>
+            </div>
+        </div>
+    </div>
+
+    <div class="page-notice" id="pageNotice"></div>
+
+    <script src="js/api.js"></script>
+    <script src="js/auth.js"></script>
+    <script>
+        const presetAvatars = [
+            { label: '默认头像', value: '/images/default-avatar.png' },
+            { label: '张三头像', value: '/images/talent-zhangsan.png' },
+            { label: '李四头像', value: '/images/talent-lisi.png' },
+            { label: '王五头像', value: '/images/talent-wangwu.png' },
+            { label: '赵六头像', value: '/images/talent-zhaoliu.png' }
+        ];
+
+        let currentUser = null;
+        let selectedAvatar = '/images/default-avatar.png';
+        let noticeTimer = null;
+
+        if (!auth.isLoggedIn()) {
+            location.href = '/login.html';
+        }
+
+        document.addEventListener('DOMContentLoaded', async () => {
+            renderAvatarOptions();
+            await loadProfile();
+            bindProfilePreview();
+        });
+
+        function showNotice(message) {
+            const notice = document.getElementById('pageNotice');
+            notice.textContent = message;
+            notice.style.display = 'block';
+            if (noticeTimer) clearTimeout(noticeTimer);
+            noticeTimer = setTimeout(() => {
+                notice.style.display = 'none';
+            }, 2200);
+        }
+
+        async function loadProfile() {
+            try {
+                currentUser = auth.getUser() || await api.user.getMe();
+                auth.setUser(currentUser);
+                fillForm(currentUser);
+            } catch (e) {
+                showNotice(e.message || '账号信息加载失败');
+            }
+        }
+
+        function fillForm(user) {
+            document.getElementById('nickName').value = user.nickName || '';
+            document.getElementById('phone').value = user.phone || '';
+            document.getElementById('gender').value = user.gender || '';
+            document.getElementById('city').value = user.city || '';
+            document.getElementById('bio').value = user.bio || user.intro || '';
+            document.getElementById('customAvatar').value = user.icon || '';
+            selectedAvatar = user.icon || '/images/default-avatar.png';
+            syncAvatarOptionState();
+            updatePreview();
+        }
+
+        function bindProfilePreview() {
+            ['nickName', 'gender', 'city', 'bio', 'customAvatar'].forEach(id => {
+                document.getElementById(id).addEventListener('input', () => {
+                    if (id === 'customAvatar') {
+                        selectedAvatar = document.getElementById('customAvatar').value.trim() || '/images/default-avatar.png';
+                        syncAvatarOptionState();
+                    }
+                    updatePreview();
+                });
+            });
+        }
+
+        function renderAvatarOptions() {
+            const grid = document.getElementById('avatarGrid');
+            grid.innerHTML = presetAvatars.map(item => `
+                <div class="avatar-option" data-avatar="${item.value}" onclick="selectAvatar('${item.value}')">
+                    <img src="${item.value}" alt="${item.label}">
+                    <span>${item.label}</span>
+                </div>
+            `).join('');
+        }
+
+        function selectAvatar(path) {
+            selectedAvatar = path;
+            document.getElementById('customAvatar').value = path;
+            syncAvatarOptionState();
+            updatePreview();
+        }
+
+        function syncAvatarOptionState() {
+            document.querySelectorAll('.avatar-option').forEach(option => {
+                option.classList.toggle('active', option.dataset.avatar === selectedAvatar);
+            });
+        }
+
+        function updatePreview() {
+            const name = document.getElementById('nickName').value.trim() || '未设置昵称';
+            const gender = document.getElementById('gender').value;
+            const city = document.getElementById('city').value.trim();
+            const bio = document.getElementById('bio').value.trim();
+            const avatar = document.getElementById('customAvatar').value.trim() || selectedAvatar || '/images/default-avatar.png';
+
+            document.getElementById('avatarPreview').src = avatar;
+            document.getElementById('previewName').textContent = name;
+            document.getElementById('previewBio').textContent = bio || '在这里完善头像、昵称和个人简介，让个人主页和社区里的展示更像你自己。';
+            document.getElementById('previewLevel').textContent = [gender, city].filter(Boolean).join(' · ') || '基础资料';
+        }
+
+        function resetProfileForm() {
+            if (!currentUser) return;
+            fillForm(currentUser);
+            showNotice('已恢复到当前资料');
+        }
+
+        async function saveProfile() {
+            const nickName = document.getElementById('nickName').value.trim();
+            const gender = document.getElementById('gender').value;
+            const city = document.getElementById('city').value.trim();
+            const bio = document.getElementById('bio').value.trim();
+            const icon = document.getElementById('customAvatar').value.trim() || selectedAvatar || '/images/default-avatar.png';
+
+            if (!nickName) {
+                showNotice('昵称不能为空');
+                return;
+            }
+
+            try {
+                currentUser = auth.saveProfile({
+                    nickName,
+                    gender,
+                    city,
+                    bio,
+                    intro: bio,
+                    icon
+                });
+                await updateHeaderUser();
+                fillForm(currentUser);
+                showNotice('账号资料已保存');
+            } catch (e) {
+                showNotice(e.message || '保存失败');
+            }
+        }
+    </script>
+</body>
+
+</html>

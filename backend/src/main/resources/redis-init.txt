@@ -1,0 +1,23 @@
+Redis Stream 初始化命令
+
+请在 Redis 客户端中执行以下命令来验证 Stream 和消费者组：
+
+1. 连接到 Redis（在虚拟机中执行）：
+   redis-cli -a 123321
+
+2. 查看 Stream 是否存在：
+   EXISTS flash:course:orders
+
+3. 查看消费者组信息：
+   XINFO GROUPS flash:course:orders
+
+4. 如果消费者组已存在，不需要再创建，直接运行项目即可。
+
+如果确实需要重新创建（比如想清空数据），可以先删除再创建：
+   DEL flash:course:orders
+   XGROUP CREATE flash:course:orders g1 $ MKSTREAM
+
+注意：
+- $ 表示从最新的消息开始消费
+- MKSTREAM 选项会在 Stream 不存在时自动创建
+- BUSYGROUP 错误表示消费者组已存在，这是正常的

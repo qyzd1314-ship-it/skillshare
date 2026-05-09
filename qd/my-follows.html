@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>我的关注 - SkillShare</title>
+  <link rel="stylesheet" href="css/common.css" />
+  <style>
+    .page {
+      padding: 40px 0;
+    }
+
+    .card {
+      background: #fff;
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .card-header {
+      padding: 20px 24px;
+      border-bottom: 1px solid var(--border-color);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .card-header h1 {
+      font-size: 20px;
+      margin: 0;
+    }
+
+    .list {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .item {
+      padding: 16px 24px;
+      border-bottom: 1px solid var(--border-color);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .item:last-child {
+      border-bottom: none;
+    }
+
+    .left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .avatar {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      object-fit: cover;
+      background: var(--bg-color);
+    }
+
+    .info {
+      min-width: 0;
+    }
+
+    .name {
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .meta {
+      color: var(--text-lighter);
+      font-size: 13px;
+      margin-top: 4px;
+    }
+
+    .empty {
+      padding: 40px 24px;
+      color: var(--text-lighter);
+      text-align: center;
+    }
+  </style>
+</head>
+
+<body>
+  <header class="header">
+    <div class="container">
+      <a href="/" class="logo">
+        <span class="logo-icon">🎓</span>
+        <span>SkillShare</span>
+      </a>
+      <nav class="nav">
+        <a href="/">首页</a>
+        <a href="/discover.html">发现</a>
+        <a href="/showcase.html">社区</a>
+      </nav>
+      <div class="user-info"></div>
+    </div>
+  </header>
+
+  <div class="page">
+    <div class="container">
+      <div class="card">
+        <div class="card-header">
+          <h1>我的关注</h1>
+          <button class="btn" onclick="loadFollows()">刷新</button>
+        </div>
+        <div class="list" id="followList">
+          加载中...
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/api.js"></script>
+  <script src="js/auth.js"></script>
+  <script>
+    if (!auth.requireLogin()) {
+      // 已跳转到登录页
+    }
+
+    async function loadFollows() {
+      const el = document.getElementById('followList');
+      try {
+        el.innerHTML = '加载中...';
+        const list = await api.follow.my();
+        if (!Array.isArray(list) || list.length === 0) {
+          el.innerHTML = '<div class="empty">暂无关注</div>';
+          return;
+        }
+        el.innerHTML = list.map(u => `
+          <div class="item">
+            <div class="left">
+              <img class="avatar" src="${u.icon || '/images/default-avatar.png'}" alt="头像">
+              <div class="info">
+                <div class="name">${u.nickName || ('用户' + (u.id || ''))}</div>
+                <div class="meta">用户ID：${u.id ?? '-'}</div>
+              </div>
+            </div>
+            <button class="btn btn-danger" onclick="unfollow(${u.id})">取消关注</button>
+          </div>
+        `).join('');
+      } catch (e) {
+        console.error(e);
+        el.innerHTML = `<div class="empty">加载失败：${e.message || '未知错误'}</div>`;
+      }
+    }
+
+    async function unfollow(userId) {
+      if (!confirm('确定取消关注吗？')) return;
+      try {
+        await api.follow.setFollow(userId, false);
+        loadFollows();
+      } catch (e) {
+        alert(e.message || '取消关注失败');
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', loadFollows);
+  </script>
+</body>
+
+</html>
+

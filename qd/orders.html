@@ -1,0 +1,778 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>我的订单 - SkillShare</title>
+    <link rel="stylesheet" href="css/common.css">
+    <style>
+        .orders-page {
+            padding: 36px 0 56px;
+            background: var(--bg-color);
+            min-height: calc(100vh - 64px);
+        }
+
+        .page-header {
+            margin-bottom: 28px;
+        }
+
+        .page-title {
+            font-size: 40px;
+            font-weight: bold;
+            margin: 0 0 10px;
+        }
+
+        .page-subtitle {
+            color: var(--text-light);
+            font-size: 16px;
+            line-height: 1.6;
+        }
+
+        .status-tabs {
+            display: flex;
+            gap: 14px;
+            flex-wrap: wrap;
+            margin-bottom: 28px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .status-tab {
+            border: none;
+            background: transparent;
+            color: var(--text-color);
+            font-size: 16px;
+            padding: 14px 28px;
+            border-radius: 999px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .status-tab:hover,
+        .status-tab.active {
+            background: var(--primary-color);
+            color: #fff;
+        }
+
+        .order-list {
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
+
+        .order-card {
+            background: #fff;
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow);
+            padding: 28px;
+        }
+
+        .order-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+            padding-bottom: 18px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .order-no {
+            color: var(--text-light);
+            font-size: 14px;
+        }
+
+        .order-status {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 10px 18px;
+            border-radius: 999px;
+            font-size: 14px;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        .order-status.pending {
+            background: rgba(255, 184, 0, 0.16);
+            color: #b67b00;
+        }
+
+        .order-status.paid {
+            background: rgba(38, 197, 112, 0.14);
+            color: #20a865;
+        }
+
+        .order-status.learning {
+            background: rgba(64, 132, 255, 0.12);
+            color: #346fe5;
+        }
+
+        .order-status.completed {
+            background: rgba(130, 130, 130, 0.12);
+            color: #555;
+        }
+
+        .order-status.cancelled {
+            background: rgba(255, 107, 107, 0.12);
+            color: #d65a68;
+        }
+
+        .order-content {
+            display: grid;
+            grid-template-columns: 180px 1fr;
+            gap: 24px;
+            padding: 24px 0 20px;
+            cursor: pointer;
+        }
+
+        .order-cover {
+            width: 100%;
+            height: 135px;
+            border-radius: 16px;
+            object-fit: cover;
+            background: var(--bg-color);
+        }
+
+        .order-title {
+            font-size: 20px;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .order-teacher {
+            color: var(--text-light);
+            font-size: 15px;
+            margin-bottom: 12px;
+        }
+
+        .order-tags {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .order-tag {
+            display: inline-flex;
+            align-items: center;
+            padding: 7px 12px;
+            border-radius: 10px;
+            background: rgba(255, 107, 107, 0.1);
+            color: var(--primary-color);
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .order-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+            padding-top: 18px;
+            border-top: 1px solid var(--border-color);
+        }
+
+        .order-amount {
+            color: var(--primary-color);
+            font-size: 22px;
+            font-weight: bold;
+        }
+
+        .order-actions {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            justify-content: flex-end;
+        }
+
+        .order-actions .btn {
+            min-width: 110px;
+        }
+
+        .empty-state {
+            display: none;
+            text-align: center;
+            padding: 88px 24px;
+            color: var(--text-light);
+            background: #fff;
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow);
+        }
+
+        .empty-icon {
+            font-size: 52px;
+            margin-bottom: 14px;
+        }
+
+        .empty-title {
+            font-size: 22px;
+            font-weight: 700;
+            color: var(--text-color);
+            margin-bottom: 10px;
+        }
+
+        .load-more {
+            display: none;
+            text-align: center;
+            margin-top: 26px;
+        }
+
+        .load-more .btn {
+            min-width: 140px;
+        }
+
+        .dialog-mask {
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.38);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+            z-index: 1000;
+            backdrop-filter: blur(6px);
+        }
+
+        .dialog-mask.show {
+            display: flex;
+        }
+
+        .dialog-card {
+            width: min(460px, 100%);
+            background: #fff;
+            border-radius: 24px;
+            box-shadow: 0 28px 70px rgba(15, 23, 42, 0.18);
+            padding: 28px;
+        }
+
+        .dialog-badge {
+            width: 56px;
+            height: 56px;
+            border-radius: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+            background: rgba(255, 107, 107, 0.12);
+            margin-bottom: 18px;
+        }
+
+        .dialog-title {
+            font-size: 24px;
+            font-weight: 700;
+            margin-bottom: 12px;
+        }
+
+        .dialog-message {
+            color: var(--text-light);
+            font-size: 15px;
+            line-height: 1.8;
+        }
+
+        .dialog-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 12px;
+            margin-top: 24px;
+            flex-wrap: wrap;
+        }
+
+        @media (max-width: 768px) {
+            .orders-page {
+                padding-top: 28px;
+            }
+
+            .page-title {
+                font-size: 32px;
+            }
+
+            .order-card {
+                padding: 22px;
+            }
+
+            .order-content {
+                grid-template-columns: 1fr;
+                gap: 18px;
+            }
+
+            .order-cover {
+                height: 200px;
+            }
+
+            .order-header,
+            .order-footer {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .order-actions {
+                width: 100%;
+                justify-content: flex-start;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <header class="header">
+        <div class="container">
+            <a href="/" class="logo">
+                <span class="logo-icon">🎓</span>
+                <span>SkillShare</span>
+            </a>
+            <nav class="nav">
+                <a href="/">首页</a>
+                <a href="/discover.html">发现</a>
+                <a href="/showcase.html">社区</a>
+            </nav>
+            <div class="user-info"></div>
+        </div>
+    </header>
+
+    <div class="orders-page">
+        <div class="container">
+            <div class="page-header">
+                <h1 class="page-title" id="pageTitle">我的订单</h1>
+                <div class="page-subtitle" id="pageSubtitle">查看和管理您的课程订单。</div>
+            </div>
+
+            <div class="status-tabs" id="statusTabs"></div>
+
+            <div class="order-list" id="orderList"></div>
+
+            <div class="empty-state" id="emptyState">
+                <div class="empty-icon">🧾</div>
+                <div class="empty-title">暂时还没有相关订单</div>
+                <div>去发现页挑选一门课程开始学习吧。</div>
+                <div style="margin-top: 20px;">
+                    <button class="btn btn-primary" onclick="goToDiscover()">去发现</button>
+                </div>
+            </div>
+
+            <div class="load-more" id="loadMore">
+                <button class="btn btn-outline" onclick="loadMore()">加载更多</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="dialog-mask" id="pageDialog">
+        <div class="dialog-card">
+            <div class="dialog-badge" id="dialogBadge">!</div>
+            <div class="dialog-title" id="dialogTitle">提示</div>
+            <div class="dialog-message" id="dialogMessage"></div>
+            <div class="dialog-actions">
+                <button class="btn btn-outline" id="dialogCancelBtn" style="display:none;">取消</button>
+                <button class="btn btn-primary" id="dialogConfirmBtn">知道了</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/api.js"></script>
+    <script src="js/auth.js"></script>
+    <script>
+        let currentStatus = 0;
+        let currentView = 'orders';
+        let currentPage = 1;
+        let hasMore = true;
+        let loading = false;
+        let dialogConfirmHandler = null;
+        let dialogCancelHandler = null;
+
+        const statusMap = {
+            1: { text: '待付款', className: 'pending' },
+            2: { text: '已支付', className: 'paid' },
+            3: { text: '已预约', className: 'learning' },
+            4: { text: '已取消', className: 'cancelled' },
+            5: { text: '已完成', className: 'completed' },
+            6: { text: '已退款', className: 'cancelled' }
+        };
+
+        const viewConfig = {
+            orders: {
+                title: '我的订单',
+                subtitle: '查看和管理您的课程订单。',
+                tabs: [
+                    { value: 0, label: '全部订单' },
+                    { value: 1, label: '待付款' },
+                    { value: 2, label: '已支付' },
+                    { value: 3, label: '已预约' },
+                    { value: 5, label: '已完成' },
+                    { value: 4, label: '已取消' },
+                    { value: 6, label: '已退款' }
+                ]
+            },
+            courses: {
+                title: '我的课程',
+                subtitle: '查看已经购买并可继续学习的课程。',
+                tabs: [
+                    { value: 0, label: '全部课程' },
+                    { value: 2, label: '已支付' },
+                    { value: 3, label: '已预约' },
+                    { value: 5, label: '已完成' }
+                ]
+            }
+        };
+
+        if (!auth.isLoggedIn()) {
+            location.href = '/login.html';
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const params = new URLSearchParams(location.search);
+            const view = params.get('view');
+            const status = params.get('status');
+
+            if (view === 'courses') {
+                currentView = 'courses';
+            }
+
+            if (status !== null && status !== '') {
+                currentStatus = Number(status) || 0;
+            }
+
+            bindDialogActions();
+            applyViewConfig();
+            loadOrders(true);
+        });
+
+        function bindDialogActions() {
+            document.getElementById('dialogConfirmBtn').addEventListener('click', () => {
+                const handler = dialogConfirmHandler;
+                closeDialog();
+                if (handler) handler();
+            });
+
+            document.getElementById('dialogCancelBtn').addEventListener('click', () => {
+                const handler = dialogCancelHandler;
+                closeDialog();
+                if (handler) handler();
+            });
+
+            document.getElementById('pageDialog').addEventListener('click', (event) => {
+                if (event.target.id === 'pageDialog') {
+                    closeDialog();
+                }
+            });
+        }
+
+        function showDialog({
+            title = '提示',
+            message = '',
+            confirmText = '知道了',
+            cancelText = '',
+            icon = '!',
+            onConfirm = null,
+            onCancel = null
+        }) {
+            dialogConfirmHandler = onConfirm;
+            dialogCancelHandler = onCancel;
+
+            document.getElementById('dialogBadge').textContent = icon;
+            document.getElementById('dialogTitle').textContent = title;
+            document.getElementById('dialogMessage').textContent = message;
+            document.getElementById('dialogConfirmBtn').textContent = confirmText;
+
+            const cancelBtn = document.getElementById('dialogCancelBtn');
+            if (cancelText) {
+                cancelBtn.style.display = 'inline-flex';
+                cancelBtn.textContent = cancelText;
+            } else {
+                cancelBtn.style.display = 'none';
+                cancelBtn.textContent = '';
+            }
+
+            document.getElementById('pageDialog').classList.add('show');
+        }
+
+        function closeDialog() {
+            document.getElementById('pageDialog').classList.remove('show');
+            dialogConfirmHandler = null;
+            dialogCancelHandler = null;
+        }
+
+        function applyViewConfig() {
+            const config = viewConfig[currentView] || viewConfig.orders;
+            document.getElementById('pageTitle').textContent = config.title;
+            document.getElementById('pageSubtitle').textContent = config.subtitle;
+            renderStatusTabs();
+        }
+
+        function renderStatusTabs() {
+            const config = viewConfig[currentView] || viewConfig.orders;
+            const tabsEl = document.getElementById('statusTabs');
+            tabsEl.innerHTML = config.tabs.map(tab => `
+                <button
+                    class="status-tab ${tab.value === currentStatus ? 'active' : ''}"
+                    onclick="switchStatus(${tab.value})"
+                >${tab.label}</button>
+            `).join('');
+        }
+
+        async function loadOrders(reset = true) {
+            if (loading) return;
+            loading = true;
+
+            if (reset) {
+                currentPage = 1;
+                hasMore = true;
+                document.getElementById('orderList').innerHTML = '';
+            }
+
+            try {
+                const params = {
+                    current: currentPage,
+                    pageSize: currentView === 'courses' && currentStatus === 0 ? 100 : 10
+                };
+
+                if (currentStatus !== 0) {
+                    params.status = currentStatus;
+                }
+
+                const data = await api.order.getMyOrders(params);
+                const records = Array.isArray(data.records) ? data.records : [];
+                const displayRecords = currentView === 'courses'
+                    ? records.filter(order => currentStatus === 0
+                        ? [2, 3, 5].includes(Number(order.status))
+                        : Number(order.status) === currentStatus)
+                    : records;
+
+                const list = document.getElementById('orderList');
+                const emptyState = document.getElementById('emptyState');
+                const loadMoreEl = document.getElementById('loadMore');
+
+                if (!displayRecords.length && reset) {
+                    list.innerHTML = '';
+                    emptyState.style.display = 'block';
+                    loadMoreEl.style.display = 'none';
+                    hasMore = false;
+                    return;
+                }
+
+                emptyState.style.display = 'none';
+                renderOrders(displayRecords);
+
+                hasMore = currentView === 'courses' && currentStatus === 0
+                    ? false
+                    : displayRecords.length >= 10;
+
+                loadMoreEl.style.display = hasMore ? 'block' : 'none';
+            } catch (error) {
+                console.error('加载订单失败', error);
+                showDialog({
+                    title: '加载失败',
+                    message: error.message || '加载订单失败，请稍后重试。',
+                    confirmText: '知道了',
+                    icon: '×'
+                });
+            } finally {
+                loading = false;
+            }
+        }
+
+        function renderOrders(orders) {
+            const list = document.getElementById('orderList');
+            const html = orders.map(order => {
+                const status = statusMap[Number(order.status)] || { text: order.statusText || '未知状态', className: '' };
+                const orderId = String(order.orderId || '');
+                const amount = Number(order.payAmount || 0);
+                const cover = getCourseImage(order);
+                const tags = [
+                    order.orderType === 2 ? '特惠购买' : '正价购买',
+                    Number(order.courseType) === 2 ? '线下约见' : '在线课程'
+                ];
+
+                return `
+                    <div class="order-card">
+                        <div class="order-header">
+                            <span class="order-no">订单号：${orderId}</span>
+                            <span class="order-status ${status.className}">${status.text}</span>
+                        </div>
+                        <div class="order-content" onclick="goToDetail('${orderId}')">
+                            <img class="order-cover" src="${cover}" alt="课程封面">
+                            <div class="order-info">
+                                <div class="order-title">${order.courseTitle || '课程'}</div>
+                                <div class="order-teacher">导师：${order.talentName || '--'}</div>
+                                <div class="order-tags">
+                                    ${tags.map(tag => `<span class="order-tag">${tag}</span>`).join('')}
+                                </div>
+                            </div>
+                        </div>
+                        <div class="order-footer">
+                            <span class="order-amount">${centsToYuan(amount)}</span>
+                            <div class="order-actions">
+                                ${getOrderActions(orderId, Number(order.status))}
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            list.innerHTML += html;
+        }
+
+        function getOrderActions(orderId, status) {
+            const actions = [];
+
+            if (status === 1) {
+                actions.push(`<button class="btn btn-primary" onclick="payOrder('${orderId}', event)">立即支付</button>`);
+                actions.push(`<button class="btn btn-secondary" onclick="cancelOrder('${orderId}', event)">取消订单</button>`);
+            }
+
+            if (status === 2) {
+                actions.push(`<button class="btn btn-secondary" onclick="refundOrder('${orderId}', event)">申请退款</button>`);
+            }
+
+            if (status === 3) {
+                actions.push(`<button class="btn btn-primary" onclick="goToBooking('${orderId}', event)">查看预约</button>`);
+                actions.push(`<button class="btn btn-secondary" onclick="refundOrder('${orderId}', event)">申请退款</button>`);
+            }
+
+            if (status === 5) {
+                actions.push(`<button class="btn btn-primary" onclick="goToReview('${orderId}', event)">评价</button>`);
+            }
+
+            actions.push(`<button class="btn btn-secondary" onclick="goToDetail('${orderId}', event)">查看详情</button>`);
+            return actions.join('');
+        }
+
+        function switchStatus(status) {
+            currentStatus = status;
+            renderStatusTabs();
+            loadOrders(true);
+        }
+
+        function loadMore() {
+            currentPage += 1;
+            loadOrders(false);
+        }
+
+        async function payOrder(orderId, event) {
+            event.stopPropagation();
+            showDialog({
+                title: '确认支付',
+                message: '确认要支付这笔订单吗？支付完成后会自动刷新订单状态。',
+                confirmText: '确认支付',
+                cancelText: '取消',
+                icon: '¥',
+                onConfirm: async () => {
+                    try {
+                        await api.order.pay(orderId, 1);
+                        showDialog({
+                            title: '支付成功',
+                            message: '这笔订单已经支付完成，现在可以继续查看课程详情了。',
+                            confirmText: '知道了',
+                            icon: '✓',
+                            onConfirm: () => {
+                                loadOrders(true);
+                            }
+                        });
+                    } catch (error) {
+                        showDialog({
+                            title: '支付失败',
+                            message: error.message || '支付失败，请稍后重试。',
+                            confirmText: '知道了',
+                            icon: '×'
+                        });
+                    }
+                }
+            });
+        }
+
+        async function cancelOrder(orderId, event) {
+            event.stopPropagation();
+            showDialog({
+                title: '确认取消订单',
+                message: '这笔订单取消后需要重新下单才能继续购买，确定现在取消吗？',
+                confirmText: '确认取消',
+                cancelText: '先保留',
+                icon: '×',
+                onConfirm: async () => {
+                    try {
+                        await api.order.cancel(orderId);
+                        showDialog({
+                            title: '订单已取消',
+                            message: '这笔订单已经取消成功。',
+                            confirmText: '知道了',
+                            icon: '✓',
+                            onConfirm: () => {
+                                loadOrders(true);
+                            }
+                        });
+                    } catch (error) {
+                        showDialog({
+                            title: '取消失败',
+                            message: error.message || '取消订单失败，请稍后重试。',
+                            confirmText: '知道了',
+                            icon: '×'
+                        });
+                    }
+                }
+            });
+        }
+
+        async function refundOrder(orderId, event) {
+            event.stopPropagation();
+            showDialog({
+                title: '确认申请退款',
+                message: '提交退款申请后，订单状态会进入退款流程，确定现在提交吗？',
+                confirmText: '确认申请',
+                cancelText: '再想想',
+                icon: '↺',
+                onConfirm: async () => {
+                    try {
+                        await api.order.refund(orderId);
+                        showDialog({
+                            title: '申请已提交',
+                            message: '退款申请已经提交成功，稍后可以在订单列表继续查看状态。',
+                            confirmText: '知道了',
+                            icon: '✓',
+                            onConfirm: () => {
+                                loadOrders(true);
+                            }
+                        });
+                    } catch (error) {
+                        showDialog({
+                            title: '申请失败',
+                            message: error.message || '退款申请失败，请稍后重试。',
+                            confirmText: '知道了',
+                            icon: '×'
+                        });
+                    }
+                }
+            });
+        }
+
+        function goToBooking(orderId, event) {
+            event.stopPropagation();
+            location.href = '/my-bookings.html';
+        }
+
+        function goToReview(orderId, event) {
+            event.stopPropagation();
+            location.href = `/review.html?orderId=${orderId}`;
+        }
+
+        function goToDetail(orderId, event) {
+            if (event) event.stopPropagation();
+            location.href = `/order-detail.html?id=${orderId}`;
+        }
+
+        function goToDiscover() {
+            location.href = '/discover.html';
+        }
+
+        function getCourseImage(data) {
+            const raw = data?.courseImages || data?.images || data?.image;
+            if (!raw) return '/images/default-course.png';
+            const first = String(raw).split(',')[0].trim();
+            if (!first) return '/images/default-course.png';
+            return first.startsWith('http') || first.startsWith('/') ? first : `/${first.replace(/^\/+/, '')}`;
+        }
+
+        function centsToYuan(value) {
+            return `¥${(Number(value || 0) / 100).toFixed(2)}`;
+        }
+    </script>
+</body>
+
+</html>

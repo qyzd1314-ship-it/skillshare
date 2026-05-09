@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ff9966"/>
+      <stop offset="100%" stop-color="#ff5e62"/>
+    </linearGradient>
+  </defs>
+  <rect width="160" height="160" rx="36" fill="url(#bg)"/>
+  <circle cx="80" cy="56" r="25" fill="#f6d7c4"/>
+  <path d="M38 142c7-23 23-37 42-37s35 14 42 37" fill="#5a2546"/>
+  <path d="M52 56c3-22 18-32 31-32 16 0 30 13 31 31-7-7-19-11-31-11s-24 4-31 12z" fill="#5a2546"/>
+  <circle cx="61" cy="81" r="6" fill="#ffffff" opacity="0.9"/>
+  <circle cx="80" cy="81" r="6" fill="#ffffff" opacity="0.9"/>
+  <circle cx="99" cy="81" r="6" fill="#ffffff" opacity="0.9"/>
+  <text x="80" y="146" text-anchor="middle" font-family="Arial, sans-serif" font-size="17" fill="#ffffff">WANG WU</text>
+</svg>

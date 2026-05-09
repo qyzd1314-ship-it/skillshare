@@ -1,0 +1,997 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>课程详情 - SkillShare</title>
+    <link rel="stylesheet" href="css/common.css">
+    <style>
+        .course-detail {
+            padding: 40px 0;
+        }
+
+        .back-row {
+            margin-bottom: 18px;
+        }
+
+        .back-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 4px 0;
+            border-radius: 0;
+            background: transparent;
+            color: var(--text-color);
+            text-decoration: none;
+            font-size: 16px;
+            font-weight: 600;
+            box-shadow: none;
+            transition: transform 0.2s ease, color 0.2s ease;
+        }
+
+        .back-link:hover {
+            color: var(--primary-color);
+            transform: translateX(-2px);
+        }
+
+        .course-header {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 40px;
+            margin-bottom: 40px;
+        }
+
+        .course-cover {
+            position: relative;
+            border-radius: var(--radius-lg);
+            overflow: hidden;
+        }
+
+        .course-cover img {
+            width: 100%;
+            height: 400px;
+            object-fit: cover;
+        }
+
+        .flash-badge {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            background: var(--primary-color);
+            color: #fff;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        .course-info h1 {
+            font-size: 32px;
+            font-weight: bold;
+            margin-bottom: 16px;
+        }
+
+        .course-meta {
+            display: flex;
+            align-items: center;
+            gap: 24px;
+            margin-bottom: 24px;
+        }
+
+        .course-meta .rating {
+            color: #ffb800;
+            font-size: 18px;
+        }
+
+        .course-meta .sales {
+            color: var(--text-lighter);
+        }
+
+        .course-tags {
+            margin-bottom: 24px;
+        }
+
+        .course-price {
+            display: flex;
+            align-items: baseline;
+            gap: 16px;
+            margin-bottom: 32px;
+            padding: 24px;
+            background: var(--bg-color);
+            border-radius: var(--radius);
+        }
+
+        .course-price .current {
+            color: var(--primary-color);
+            font-size: 48px;
+            font-weight: bold;
+        }
+
+        .course-price .original {
+            color: var(--text-lighter);
+            font-size: 20px;
+            text-decoration: line-through;
+        }
+
+        .course-price .countdown {
+            margin-left: auto;
+            color: var(--primary-color);
+            font-size: 16px;
+        }
+
+        .flash-info-panel {
+            display: none;
+            margin-bottom: 24px;
+            padding: 18px 20px;
+            border-radius: 18px;
+            background: rgba(255, 107, 107, 0.06);
+            border: 1px solid rgba(255, 107, 107, 0.14);
+        }
+
+        .flash-info-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            margin-bottom: 10px;
+        }
+
+        .flash-info-row:last-child {
+            margin-bottom: 0;
+        }
+
+        .flash-status-badge {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 6px 12px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .flash-status-badge.upcoming {
+            background: rgba(80, 140, 255, 0.12);
+            color: #3d74e7;
+        }
+
+        .flash-status-badge.ongoing {
+            background: rgba(255, 107, 107, 0.12);
+            color: var(--primary-color);
+        }
+
+        .flash-status-badge.ended {
+            background: rgba(140, 140, 140, 0.16);
+            color: #666;
+        }
+
+        .flash-info-text {
+            color: var(--text-light);
+            font-size: 14px;
+        }
+
+        .course-actions {
+            display: flex;
+            gap: 16px;
+        }
+
+        .course-actions .btn {
+            flex: 1;
+            padding: 16px 32px;
+            font-size: 18px;
+        }
+
+        .course-actions .btn-favorite {
+            width: 60px;
+            padding: 0;
+            font-size: 24px;
+        }
+
+        /* 导师信息 */
+        .teacher-card {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            padding: 24px;
+            margin-bottom: 24px;
+        }
+
+        .teacher-card img {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+
+        .teacher-info h3 {
+            font-size: 20px;
+            margin-bottom: 8px;
+        }
+
+        .teacher-info p {
+            color: var(--text-light);
+            font-size: 14px;
+        }
+
+        .teacher-stats {
+            display: flex;
+            gap: 24px;
+            margin-top: 12px;
+        }
+
+        .teacher-stats span {
+            font-size: 14px;
+            color: var(--text-lighter);
+        }
+
+        /* 内容区域 */
+        .content-tabs {
+            display: flex;
+            gap: 40px;
+            border-bottom: 2px solid var(--border-color);
+            margin-bottom: 32px;
+        }
+
+        .content-tab {
+            padding: 16px 0;
+            font-size: 18px;
+            color: var(--text-light);
+            cursor: pointer;
+            position: relative;
+            transition: color 0.3s;
+        }
+
+        .content-tab:hover,
+        .content-tab.active {
+            color: var(--primary-color);
+        }
+
+        .content-tab.active::after {
+            content: '';
+            position: absolute;
+            bottom: -2px;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: var(--primary-color);
+        }
+
+        .tab-panel {
+            display: none;
+        }
+
+        .tab-panel.active {
+            display: block;
+        }
+
+        .intro-content {
+            line-height: 1.8;
+            color: var(--text-light);
+        }
+
+        .intro-content h3 {
+            color: var(--text-color);
+            margin: 24px 0 16px;
+        }
+
+        .intro-content p {
+            margin-bottom: 16px;
+        }
+
+        /* 课程目录 */
+        .chapter-list {
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius);
+            overflow: hidden;
+        }
+
+        .chapter-item {
+            display: flex;
+            align-items: center;
+            padding: 20px 24px;
+            border-bottom: 1px solid var(--border-color);
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        .chapter-item:last-child {
+            border-bottom: none;
+        }
+
+        .chapter-item:hover {
+            background: var(--bg-color);
+        }
+
+        .chapter-item.locked {
+            opacity: 0.6;
+        }
+
+        .chapter-number {
+            width: 40px;
+            height: 40px;
+            background: var(--primary-color);
+            color: #fff;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 500;
+            margin-right: 16px;
+        }
+
+        .chapter-item.locked .chapter-number {
+            background: var(--text-lighter);
+        }
+
+        .chapter-info {
+            flex: 1;
+        }
+
+        .chapter-title {
+            font-size: 16px;
+            margin-bottom: 4px;
+        }
+
+        .chapter-duration {
+            font-size: 14px;
+            color: var(--text-lighter);
+        }
+
+        .chapter-status {
+            font-size: 14px;
+            color: var(--primary-color);
+        }
+
+        .chapter-item.locked .chapter-status {
+            color: var(--text-lighter);
+        }
+
+        /* 评价 */
+        .review-summary {
+            display: flex;
+            align-items: center;
+            gap: 40px;
+            padding: 24px;
+            margin-bottom: 24px;
+        }
+
+        .review-score {
+            text-align: center;
+        }
+
+        .review-score .score {
+            font-size: 48px;
+            font-weight: bold;
+            color: #ffb800;
+        }
+
+        .review-score .stars {
+            color: #ffb800;
+            font-size: 20px;
+            margin: 8px 0;
+        }
+
+        .review-score .count {
+            color: var(--text-lighter);
+            font-size: 14px;
+        }
+
+        .review-list {
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
+
+        .review-item {
+            padding: 24px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .review-item:last-child {
+            border-bottom: none;
+        }
+
+        .review-header {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            margin-bottom: 16px;
+        }
+
+        .review-header img {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+        }
+
+        .review-header .info {
+            flex: 1;
+        }
+
+        .review-header .name {
+            font-weight: 500;
+            margin-bottom: 4px;
+        }
+
+        .review-header .stars {
+            color: #ffb800;
+        }
+
+        .review-content {
+            color: var(--text-light);
+            line-height: 1.8;
+            margin-bottom: 12px;
+        }
+
+        .review-time {
+            color: var(--text-lighter);
+            font-size: 14px;
+        }
+
+        /* 底部固定栏 */
+        .bottom-bar {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: #fff;
+            box-shadow: 0 -2px 12px rgba(0, 0, 0, 0.1);
+            padding: 16px 0;
+            z-index: 100;
+        }
+
+        .bottom-bar .container {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .bottom-price {
+            display: flex;
+            align-items: baseline;
+            gap: 12px;
+        }
+
+        .bottom-price .current {
+            color: var(--primary-color);
+            font-size: 32px;
+            font-weight: bold;
+        }
+
+        .bottom-price .original {
+            color: var(--text-lighter);
+            text-decoration: line-through;
+        }
+
+        .bottom-actions {
+            display: flex;
+            gap: 16px;
+        }
+
+        .bottom-actions .btn {
+            padding: 12px 32px;
+        }
+
+        /* 已购买状态 */
+        .purchased-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 16px;
+            background: var(--secondary-color);
+            color: #fff;
+            border-radius: 20px;
+            font-size: 14px;
+            margin-bottom: 16px;
+        }
+
+        /* 响应式 */
+        @media (max-width: 768px) {
+            .course-header {
+                grid-template-columns: 1fr;
+            }
+
+            .course-cover img {
+                height: 240px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <!-- 头部导航 -->
+    <header class="header">
+        <div class="container">
+            <a href="/" class="logo">
+                <span class="logo-icon">🎓</span>
+                <span>SkillShare</span>
+            </a>
+            <nav class="nav">
+                <a href="/">首页</a>
+                <a href="/discover.html">发现</a>
+                <a href="/showcase.html">社区</a>
+            </nav>
+            <div class="user-info"></div>
+        </div>
+    </header>
+
+    <!-- 课程详情 -->
+    <div class="course-detail">
+        <div class="container">
+            <div class="back-row">
+                <a href="/discover.html" class="back-link" id="backLink">← 返回</a>
+            </div>
+            <div class="course-header">
+                <div class="course-cover">
+                    <img id="cover" src="" alt="课程封面">
+                    <span class="flash-badge" id="flashBadge" style="display: none;">⚡ 限时特惠</span>
+                </div>
+                <div class="course-info">
+                    <h1 id="courseName">加载中...</h1>
+                    <div class="course-meta">
+                        <span class="rating" id="rating">⭐ 5.0</span>
+                        <span class="sales" id="sales">已售 0</span>
+                    </div>
+                    <div class="course-tags" id="tags"></div>
+                    <div class="course-price">
+                        <span class="current" id="currentPrice">¥0</span>
+                        <span class="original" id="originalPrice" style="display: none;"></span>
+                        <span class="countdown" id="countdown" style="display: none;"></span>
+                    </div>
+                    <div class="flash-info-panel" id="flashInfoPanel">
+                        <div class="flash-info-row">
+                            <span class="flash-status-badge" id="flashStatusBadge">限时特惠</span>
+                            <span class="flash-info-text" id="flashStockText">剩余 0/0</span>
+                        </div>
+                        <div class="flash-info-row">
+                            <span class="flash-info-text" id="flashTimeText">活动时间待更新</span>
+                            <span class="flash-info-text" id="flashHintText"></span>
+                        </div>
+                    </div>
+                    <div class="purchased-badge" id="purchasedBadge" style="display: none;">
+                        ✓ 已购买
+                    </div>
+                    <div class="course-actions" id="courseActions">
+                        <button class="btn btn-secondary btn-favorite" onclick="toggleFavorite()">♡</button>
+                        <button class="btn btn-primary" onclick="buyCourse()">立即购买</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 导师信息 -->
+            <div class="teacher-card card" onclick="goToTeacher()">
+                <img id="teacherAvatar" src="/images/default-avatar.png" alt="导师头像">
+                <div class="teacher-info">
+                    <h3 id="teacherName">导师名称</h3>
+                    <p id="teacherTitle">导师简介</p>
+                    <div class="teacher-stats">
+                        <span>⭐ <span id="teacherRating">5.0</span>分</span>
+                        <span>📚 已授<span id="teacherOrders">0</span>课</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 内容标签页 -->
+            <div class="content-tabs">
+                <div class="content-tab active" onclick="switchTab('intro')">课程介绍</div>
+                <div class="content-tab" onclick="switchTab('chapters')">课程目录</div>
+                <div class="content-tab" onclick="switchTab('reviews')">学员评价</div>
+            </div>
+
+            <!-- 课程介绍 -->
+            <div class="tab-panel active" id="introPanel">
+                <div class="intro-content" id="introContent">
+                    加载中...
+                </div>
+            </div>
+
+            <!-- 课程目录 -->
+            <div class="tab-panel" id="chaptersPanel">
+                <div class="chapter-list" id="chapterList">
+                    加载中...
+                </div>
+            </div>
+
+            <!-- 学员评价 -->
+            <div class="tab-panel" id="reviewsPanel">
+                <div class="review-summary card">
+                    <div class="review-score">
+                        <div class="score" id="avgScore">5.0</div>
+                        <div class="stars">⭐⭐⭐⭐⭐</div>
+                        <div class="count"><span id="reviewCount">0</span>条评价</div>
+                    </div>
+                </div>
+                <div class="review-list card" id="reviewList">
+                    加载中...
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 底部固定栏 -->
+    <div class="bottom-bar" id="bottomBar">
+        <div class="container">
+            <div class="bottom-price">
+                <span class="current" id="bottomPrice">¥0</span>
+                <span class="original" id="bottomOriginal" style="display: none;"></span>
+            </div>
+            <div class="bottom-actions">
+                <button class="btn btn-secondary" onclick="consult()">咨询</button>
+                <button class="btn btn-primary" id="bottomBtn" onclick="buyCourse()">立即购买</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/api.js"></script>
+    <script src="js/auth.js"></script>
+    <script>
+        let courseId = null;
+        let courseData = null;
+        let purchased = false;
+        let returnPath = '/discover.html';
+        let flashCountdownTimer = null;
+
+        function getTalentAvatarFromImages(images) {
+            if (!images) return '';
+            if (Array.isArray(images)) {
+                return images.find(Boolean) || '';
+            }
+            return String(images).split(',').map(item => item.trim()).find(Boolean) || '';
+        }
+
+        function toDate(value) {
+            if (!value) return null;
+            const date = new Date(String(value).replace(' ', 'T'));
+            return Number.isNaN(date.getTime()) ? null : date;
+        }
+
+        function formatDuration(ms) {
+            const totalSeconds = Math.max(0, Math.floor(ms / 1000));
+            const days = Math.floor(totalSeconds / 86400);
+            const hours = Math.floor((totalSeconds % 86400) / 3600);
+            const minutes = Math.floor((totalSeconds % 3600) / 60);
+            const seconds = totalSeconds % 60;
+            if (days > 0) {
+                return `${days}天 ${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+            }
+            return `${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+        }
+
+        function getFlashStatusMeta(item) {
+            const now = new Date();
+            const begin = toDate(item.beginTime);
+            const end = toDate(item.endTime);
+            if (begin && begin > now) {
+                return { key: 'upcoming', label: '即将开抢', countdownLabel: '距开始', target: begin };
+            }
+            if (end && end < now) {
+                return { key: 'ended', label: '已结束', countdownLabel: '活动已结束', target: null };
+            }
+            return { key: 'ongoing', label: '抢购中', countdownLabel: '距结束', target: end };
+        }
+
+        function renderFlashCountdown(meta) {
+            const countdownEl = document.getElementById('countdown');
+            if (!meta) return;
+            countdownEl.style.display = 'block';
+
+            const update = () => {
+                if (!meta.target) {
+                    countdownEl.textContent = meta.countdownLabel;
+                    return;
+                }
+                const diff = meta.target.getTime() - Date.now();
+                countdownEl.textContent = diff > 0 ? `${meta.countdownLabel} ${formatDuration(diff)}` : '活动状态更新中';
+            };
+
+            if (flashCountdownTimer) clearInterval(flashCountdownTimer);
+            update();
+            if (meta.target) {
+                flashCountdownTimer = setInterval(update, 1000);
+            }
+        }
+
+        async function loadFlashActivityMeta() {
+            try {
+                const data = await api.course.getFlashList({ current: 1, pageSize: 50 });
+                const item = (data.records || []).find(record => String(record.courseId) === String(courseId));
+                if (!item) return;
+
+                const dbStock = Number(item.dbStock || 0);
+                const remain = Number(item.remainStock ?? item.dbStock ?? 0);
+                const meta = getFlashStatusMeta(item);
+
+                document.getElementById('flashInfoPanel').style.display = 'block';
+                const badge = document.getElementById('flashStatusBadge');
+                badge.textContent = meta.label;
+                badge.className = `flash-status-badge ${meta.key}`;
+                document.getElementById('flashStockText').textContent = `剩余 ${remain}/${dbStock || remain}`;
+                document.getElementById('flashTimeText').textContent = (() => {
+                    const begin = toDate(item.beginTime);
+                    const end = toDate(item.endTime);
+                    if (!begin || !end) return '活动时间待更新';
+                    const pad = (n) => String(n).padStart(2, '0');
+                    return `${pad(begin.getMonth() + 1)}-${pad(begin.getDate())} ${pad(begin.getHours())}:${pad(begin.getMinutes())} - ${pad(end.getMonth() + 1)}-${pad(end.getDate())} ${pad(end.getHours())}:${pad(end.getMinutes())}`;
+                })();
+                document.getElementById('flashHintText').textContent = meta.key === 'ended'
+                    ? '活动已结束'
+                    : remain <= 0
+                        ? '库存已抢光'
+                        : '限量抢购中';
+
+                const mainBuyBtn = document.querySelector('#courseActions .btn-primary');
+                const bottomBuyBtn = document.getElementById('bottomBtn');
+                const disableBuy = meta.key !== 'ongoing' || remain <= 0;
+                const buttonText = meta.key === 'upcoming'
+                    ? '未开抢'
+                    : meta.key === 'ended'
+                        ? '已结束'
+                        : remain <= 0
+                            ? '已抢光'
+                            : '立即购买';
+                if (!purchased) {
+                    if (mainBuyBtn) {
+                        mainBuyBtn.textContent = buttonText;
+                        mainBuyBtn.disabled = disableBuy;
+                    }
+                    if (bottomBuyBtn) {
+                        bottomBuyBtn.textContent = disableBuy ? buttonText : '立即购买';
+                        bottomBuyBtn.disabled = disableBuy;
+                    }
+                }
+
+                renderFlashCountdown(meta);
+            } catch (e) {
+                console.error('加载特惠活动信息失败', e);
+            }
+        }
+
+        // 初始化
+        document.addEventListener('DOMContentLoaded', () => {
+            const params = new URLSearchParams(location.search);
+            courseId = params.get('id');
+            const from = params.get('from');
+
+            if (from && from.startsWith('/')) {
+                returnPath = from;
+            } else if (document.referrer) {
+                try {
+                    const refUrl = new URL(document.referrer);
+                    if (refUrl.origin === location.origin) {
+                        returnPath = refUrl.pathname + refUrl.search;
+                    }
+                } catch (e) {
+                }
+            }
+
+            document.getElementById('backLink').href = returnPath;
+
+            if (!courseId) {
+                alert('课程ID不能为空');
+                location.href = returnPath;
+                return;
+            }
+
+            loadCourseDetail();
+            loadReviews();
+        });
+
+        // 加载课程详情
+        async function loadCourseDetail() {
+            try {
+                const data = await api.course.getDetail(courseId);
+                courseData = data.course;
+                purchased = data.purchased;
+
+                // 填充基本信息
+                const price = (Number(courseData.price || 0) / 100).toFixed(2);
+                const original = (Number(courseData.originalPrice || 0) / 100).toFixed(2);
+                document.getElementById('cover').src = '/images/default-course.png';
+                document.getElementById('courseName').textContent = courseData.title || '课程';
+                document.getElementById('rating').textContent = `课程类型：${courseData.courseType === 2 ? '线下约见' : '线上课程'}`;
+                document.getElementById('sales').textContent = courseData.duration ? `时长 ${courseData.duration} 分钟` : '';
+                document.getElementById('currentPrice').textContent = `¥${price}`;
+                document.getElementById('bottomPrice').textContent = `¥${price}`;
+
+                // 限时特惠
+                if (courseData.isFlash) {
+                    document.getElementById('flashBadge').style.display = 'block';
+                    document.getElementById('originalPrice').style.display = 'inline';
+                    document.getElementById('originalPrice').textContent = `¥${original}`;
+                    document.getElementById('bottomOriginal').style.display = 'inline';
+                    document.getElementById('bottomOriginal').textContent = `¥${original}`;
+                    await loadFlashActivityMeta();
+                }
+
+                // 已购买状态
+                if (purchased) {
+                    document.getElementById('purchasedBadge').style.display = 'inline-flex';
+                    document.getElementById('courseActions').innerHTML = `
+            <button class="btn btn-primary btn-large" onclick="goToLearn()">继续学习</button>
+          `;
+                    document.getElementById('bottomBtn').textContent = '继续学习';
+                    document.getElementById('bottomBtn').onclick = goToLearn;
+
+                    // 加载付费内容
+                    loadCourseContent();
+                } else {
+                    // 未购买显示预览目录
+                    renderPreviewChapters();
+                }
+
+                // 导师信息
+                try {
+                    if (courseData.talentId) {
+                        const teacher = await api.talent.getById(courseData.talentId);
+                        document.getElementById('teacherAvatar').src = getTalentAvatarFromImages(teacher.images) || teacher.avatar || '/images/default-avatar.png';
+                        document.getElementById('teacherName').textContent = teacher.name || '导师';
+                        document.getElementById('teacherTitle').textContent = teacher.intro || teacher.title || '专业导师';
+                        document.getElementById('teacherRating').textContent = teacher.avgRating || teacher.rating || 5.0;
+                        document.getElementById('teacherOrders').textContent = teacher.orderCount || 0;
+                    }
+                } catch (e) {
+                    // 忽略
+                }
+
+                // 课程介绍
+                document.getElementById('introContent').textContent = courseData.subTitle || '暂无介绍';
+
+            } catch (e) {
+                console.error('加载课程详情失败', e);
+                alert('课程加载失败');
+            }
+        }
+
+        // 加载课程内容（已购买）
+        async function loadCourseContent() {
+            try {
+                const content = await api.course.getContent(courseId);
+                // 后端返回的是课程内容文本
+                if (typeof content === 'string') {
+                    document.getElementById('introContent').textContent = content;
+                    renderChapters([
+                        { title: '课程内容', duration: courseData?.duration ? `${courseData.duration}分钟` : '', locked: false }
+                    ], true);
+                } else {
+                    renderChapters(content.chapters || []);
+                }
+            } catch (e) {
+                console.error('加载课程内容失败', e);
+            }
+        }
+
+        // 渲染预览目录
+        function renderPreviewChapters() {
+            const chapters = [
+                { title: '第1章：课程介绍', duration: '10:00', locked: false },
+                { title: '第2章：基础知识', duration: '15:30', locked: false },
+                { title: '第3章：进阶内容', duration: '20:00', locked: true },
+                { title: '第4章：实战案例', duration: '25:00', locked: true }
+            ];
+            renderChapters(chapters, true);
+        }
+
+        // 渲染目录
+        function renderChapters(chapters, isPreview = false) {
+            const list = document.getElementById('chapterList');
+            list.innerHTML = chapters.map((chapter, index) => `
+        <div class="chapter-item ${chapter.locked ? 'locked' : ''}" onclick="playChapter(${index}, ${chapter.locked})">
+          <div class="chapter-number">${index + 1}</div>
+          <div class="chapter-info">
+            <div class="chapter-title">${chapter.title}</div>
+            <div class="chapter-duration">${chapter.duration}</div>
+          </div>
+          <div class="chapter-status">${chapter.locked ? '🔒 锁定' : '▶ 播放'}</div>
+        </div>
+      `).join('');
+        }
+
+        // 加载评价
+        async function loadReviews() {
+            try {
+                const data = await api.course.getReviews(courseId);
+                const records = data.records || [];
+                const total = data.total || records.length || 0;
+
+                // 简单计算平均分（后端返回的是 rating 字段）
+                let avg = 0;
+                if (records.length) {
+                    const sum = records.reduce((acc, r) => acc + (Number(r.rating) || 0), 0);
+                    avg = sum / records.length;
+                }
+                document.getElementById('avgScore').textContent = records.length ? avg.toFixed(1) : '0.0';
+                document.getElementById('reviewCount').textContent = total;
+
+                const list = document.getElementById('reviewList');
+                if (records.length > 0) {
+                    list.innerHTML = records.map(review => `
+            <div class="review-item">
+              <div class="review-header">
+                <img src="${(review.isAnonymous === 1 ? '/images/default-avatar.png' : '/images/default-avatar.png')}" alt="头像">
+                <div class="info">
+                  <div class="name">${review.isAnonymous === 1 ? '匿名用户' : ('用户' + (review.userId || ''))}</div>
+                  <div class="stars">${'⭐'.repeat(review.rating || 5)}</div>
+                </div>
+              </div>
+              <div class="review-content">${review.content || ''}</div>
+              <div class="review-time">${formatTime(review.createTime)}</div>
+            </div>
+          `).join('');
+                } else {
+                    list.innerHTML = '<div class="empty">暂无评价</div>';
+                }
+            } catch (e) {
+                console.error('加载评价失败', e);
+            }
+        }
+
+        // 切换标签
+        function switchTab(tab) {
+            document.querySelectorAll('.content-tab').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+
+            event.target.classList.add('active');
+            document.getElementById(tab + 'Panel').classList.add('active');
+        }
+
+        // 播放章节
+        function playChapter(index, locked) {
+            if (locked) {
+                alert('购买后解锁该章节');
+                return;
+            }
+            // 跳转到播放页面或打开播放器
+            alert(`播放第${index + 1}章`);
+        }
+
+        // 购买课程
+        function buyCourse() {
+            if (!auth.isLoggedIn()) {
+                location.href = '/login.html';
+                return;
+            }
+            const type = courseData.isFlash ? 'flash' : 'normal';
+            location.href = `/order-confirm.html?courseId=${courseId}&type=${type}`;
+        }
+
+        // 继续学习
+        function goToLearn() {
+            location.href = `/course-learn.html?id=${courseId}`;
+        }
+
+        // 咨询
+        function consult() {
+            if (!auth.isLoggedIn()) {
+                location.href = '/login.html';
+                return;
+            }
+            alert('打开客服咨询');
+        }
+
+        // 收藏
+        function toggleFavorite() {
+            if (!auth.isLoggedIn()) {
+                location.href = '/login.html';
+                return;
+            }
+            alert('收藏功能');
+        }
+
+        // 跳转导师主页
+        function goToTeacher() {
+            if (courseData && courseData.teacherId) {
+                location.href = `/teacher.html?id=${courseData.teacherId}`;
+            }
+        }
+
+        // 格式化时间
+        function formatTime(time) {
+            if (!time) return '';
+            const date = new Date(time);
+            return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+        }
+    </script>
+</body>
+
+</html>

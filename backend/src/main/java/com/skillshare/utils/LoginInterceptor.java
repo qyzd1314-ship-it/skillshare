@@ -1,0 +1,34 @@
+package com.skillshare.utils;
+
+import cn.hutool.core.bean.BeanUtil;
+import cn.hutool.core.util.StrUtil;
+import com.skillshare.dto.UserDTO;
+import com.skillshare.entity.User;
+import org.springframework.data.redis.core.StringRedisTemplate;
+import org.springframework.web.servlet.HandlerInterceptor;
+
+import javax.servlet.http.HttpServletRequest;
+import javax.servlet.http.HttpServletResponse;
+import javax.servlet.http.HttpSession;
+import java.util.Map;
+import java.util.concurrent.TimeUnit;
+
+public class LoginInterceptor implements HandlerInterceptor {
+
+
+
+    @Override
+    public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler) throws Exception {
+
+        //判断是否要拦截（ThreadLocal）
+        if(UserHolder.getUser()==null){
+            response.setStatus(401);
+            response.setContentType("application/json;charset=UTF-8");
+            response.getWriter().write(cn.hutool.json.JSONUtil.toJsonStr(com.skillshare.dto.Result.fail("未登录")));
+            return false;
+        }
+        return true;
+    }
+
+
+}
