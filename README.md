@@ -254,8 +254,7 @@ mvn spring-boot:run
 
 ## 📧 联系
 
-如有问题，请联系：your-email@example.com
+如有问题，请联系：qyzd1314@gmail.com
 
 ---
 
-> 本项目基于黑马点评项目改造，仅供学习交流使用
